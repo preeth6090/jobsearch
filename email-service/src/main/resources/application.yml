@@ -1,0 +1,148 @@
+spring:
+  application:
+    name: email-service
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/job_assistant
+    username: jobassistant
+    password: changeme_secure_password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  
+  flyway:
+    enabled: false
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  
+  redis:
+    host: localhost
+    port: 6379
+    password: changeme_redis_password
+    timeout: 2000ms
+  
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: changeme_rabbitmq_password
+  
+  task:
+    execution:
+      pool:
+        core-size: 5
+        max-size: 10
+        queue-capacity: 100
+
+server:
+  port: 8082
+
+# Encryption Configuration
+encryption:
+  secret-key: ${ENCRYPTION_SECRET_KEY:changeme_encryption_key_32_chars_minimum_length_required}
+
+# Google OAuth Configuration
+google:
+  oauth:
+    client-id: ${GOOGLE_CLIENT_ID:your_client_id.apps.googleusercontent.com}
+    client-secret: ${GOOGLE_CLIENT_SECRET:your_client_secret}
+    redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:8080/api/v1/email/oauth2/callback}
+    scopes:
+      - https://www.googleapis.com/auth/gmail.readonly
+      - https://www.googleapis.com/auth/gmail.modify
+  
+  gmail:
+    api:
+      application-name: Job Search AI Assistant
+
+# Email Sync Configuration
+email:
+  sync:
+    frequency-minutes: 30
+    batch-size: 100
+    max-retries: 3
+    initial-sync-days: 30
+
+# AI Service Configuration
+ai:
+  service:
+    url: http://localhost:8086
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.jobassistant: DEBUG
+    com.google.api: INFO
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# OpenAPI Documentation
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+---
+# Docker Profile
+spring:
+  config:
+    activate:
+      on-profile: docker
+  
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  
+  redis:
+    host: ${SPRING_REDIS_HOST}
+    port: ${SPRING_REDIS_PORT}
+    password: ${SPRING_REDIS_PASSWORD}
+  
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST}
+    port: ${SPRING_RABBITMQ_PORT}
+    username: ${SPRING_RABBITMQ_USERNAME}
+    password: ${SPRING_RABBITMQ_PASSWORD}
+
+encryption:
+  secret-key: ${ENCRYPTION_SECRET_KEY}
+
+google:
+  oauth:
+    client-id: ${GOOGLE_CLIENT_ID}
+    client-secret: ${GOOGLE_CLIENT_SECRET}
+    redirect-uri: ${GOOGLE_REDIRECT_URI}
+    google-oauth-scope: ${GOOGLE_OAUTH_SCOPE}
+
+  service:
+    url: ${AI_SERVICE_URL:http://ai-service:8086}
+
+jwt:
+  secret: ${JWT_SECRET}
+

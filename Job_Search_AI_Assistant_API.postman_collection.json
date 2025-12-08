@@ -1,0 +1,719 @@
+{
+    "info": {
+        "_postman_id": "job-search-ai-assistant-api",
+        "name": "Job Search AI Assistant - API Collection",
+        "description": "Complete API collection for testing Phase 1 (Authentication) and Phase 2 (Email Integration with AI) features",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url_auth",
+            "value": "http://localhost:8081",
+            "type": "string"
+        },
+        {
+            "key": "base_url_ai",
+            "value": "http://localhost:8086",
+            "type": "string"
+        },
+        {
+            "key": "base_url_email",
+            "value": "http://localhost:8082",
+            "type": "string"
+        },
+        {
+            "key": "access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "user_id",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "Phase 1 - Authentication Service",
+            "item": [
+                {
+                    "name": "Register New User",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    if (jsonData.data && jsonData.data.accessToken) {",
+                                    "        pm.collectionVariables.set('access_token', jsonData.data.accessToken);",
+                                    "        pm.collectionVariables.set('refresh_token', jsonData.data.refreshToken);",
+                                    "        pm.collectionVariables.set('user_id', jsonData.data.user.id);",
+                                    "        console.log('Tokens saved successfully');",
+                                    "    }",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"Test@1234\",\n  \"fullName\": \"Test User\",\n  \"phone\": \"+919876543210\",\n  \"currentRole\": \"Software Engineer\",\n  \"yearsOfExperience\": 5,\n  \"preferredLocations\": \"Bangalore, Hyderabad\",\n  \"expectedCtc\": 2500000\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url_auth}}/api/v1/auth/register",
+                            "host": [
+                                "{{base_url_auth}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "register"
+                            ]
+                        },
+                        "description": "Register a new user account"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    if (jsonData.data && jsonData.data.accessToken) {",
+                                    "        pm.collectionVariables.set('access_token', jsonData.data.accessToken);",
+                                    "        pm.collectionVariables.set('refresh_token', jsonData.data.refreshToken);",
+                                    "        pm.collectionVariables.set('user_id', jsonData.data.user.id);",
+                                    "        console.log('Login successful, tokens saved');",
+                                    "    }",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"Test@1234\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url_auth}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url_auth}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Login with email and password"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get User Profile",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url_auth}}/api/v1/auth/profile",
+                            "host": [
+                                "{{base_url_auth}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "profile"
+                            ]
+                        },
+                        "description": "Get current user profile (requires authentication)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update Profile",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"fullName\": \"Test User Updated\",\n  \"phone\": \"+919876543211\",\n  \"currentRole\": \"Senior Software Engineer\",\n  \"yearsOfExperience\": 6,\n  \"preferredLocations\": \"Bangalore, Mumbai, Pune\",\n  \"expectedCtc\": 3000000\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url_auth}}/api/v1/auth/profile",
+                            "host": [
+                                "{{base_url_auth}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "profile"
+                            ]
+                        },
+                        "description": "Update user profile (requires authentication)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Refresh Token",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    if (jsonData.data && jsonData.data.accessToken) {",
+                                    "        pm.collectionVariables.set('access_token', jsonData.data.accessToken);",
+                                    "        console.log('Access token refreshed');",
+                                    "    }",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url_auth}}/api/v1/auth/refresh",
+                            "host": [
+                                "{{base_url_auth}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "refresh"
+                            ]
+                        },
+                        "description": "Refresh access token using refresh token"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Logout",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url_auth}}/api/v1/auth/logout",
+                            "host": [
+                                "{{base_url_auth}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "logout"
+                            ]
+                        },
+                        "description": "Logout current user (requires authentication)"
+                    },
+                    "response": []
+                }
+            ],
+            "description": "Authentication and user management endpoints"
+        },
+        {
+            "name": "Phase 2 - AI Service",
+            "item": [
+                {
+                    "name": "Classify Email (Job Related)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"subject\": \"Job Opportunity at Google\",\n  \"body\": \"Hi, We have an exciting opportunity for a Senior Software Engineer position at Google. The role involves working on distributed systems and requires 5+ years of experience. Please let us know if you're interested.\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url_ai}}/api/v1/ai/email/classify",
+                            "host": [
+                                "{{base_url_ai}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "ai",
+                                "email",
+                                "classify"
+                            ]
+                        },
+                        "description": "Classify if an email is job-related using AI"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Categorize Job Email",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"subject\": \"Interview Invitation - Software Engineer Role\",\n  \"body\": \"Dear Candidate, We are pleased to invite you for an interview for the Software Engineer position. The interview is scheduled for December 15th at 10:00 AM. Please confirm your availability.\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url_ai}}/api/v1/ai/email/categorize",
+                            "host": [
+                                "{{base_url_ai}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "ai",
+                                "email",
+                                "categorize"
+                            ]
+                        },
+                        "description": "Categorize job-related email (JD, INTERVIEW, OFFER, etc.)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Extract Email Data",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"subject\": \"Job Offer - Senior Software Engineer at Microsoft\",\n  \"body\": \"Dear Candidate, We are delighted to offer you the position of Senior Software Engineer at Microsoft Bangalore. The annual CTC is 35 LPA. Your joining date is January 15, 2026. Please respond by December 20th. Contact: recruiter@microsoft.com\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url_ai}}/api/v1/ai/email/extract",
+                            "host": [
+                                "{{base_url_ai}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "ai",
+                                "email",
+                                "extract"
+                            ]
+                        },
+                        "description": "Extract structured data from job email (company, role, CTC, etc.)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Generate Email Reply",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"subject\": \"Interview Invitation\",\n  \"body\": \"We would like to invite you for an interview on December 15th at 10 AM.\",\n  \"category\": \"INTERVIEW\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url_ai}}/api/v1/ai/email/generate-reply",
+                            "host": [
+                                "{{base_url_ai}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "ai",
+                                "email",
+                                "generate-reply"
+                            ]
+                        },
+                        "description": "Generate AI-drafted reply for job email"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Generate Resume Summary",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"resumeText\": \"John Doe\\nSoftware Engineer\\n5 years of experience in Java, Spring Boot, Microservices\\nWorked at Google, Amazon\\nB.Tech in Computer Science\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url_ai}}/api/v1/ai/resume/summary",
+                            "host": [
+                                "{{base_url_ai}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "ai",
+                                "resume",
+                                "summary"
+                            ]
+                        },
+                        "description": "Generate AI summary of resume"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Analyze Job Description",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"jobDescription\": \"We are looking for a Senior Software Engineer with 5+ years of experience in Java, Spring Boot, Microservices, AWS, Docker, Kubernetes. Strong problem-solving skills required.\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url_ai}}/api/v1/ai/job/analyze",
+                            "host": [
+                                "{{base_url_ai}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "ai",
+                                "job",
+                                "analyze"
+                            ]
+                        },
+                        "description": "Analyze job description and extract key requirements"
+                    },
+                    "response": []
+                }
+            ],
+            "description": "AI-powered email processing and analysis endpoints"
+        },
+        {
+            "name": "Phase 2 - Email Service",
+            "item": [
+                {
+                    "name": "Initiate Gmail OAuth",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url_email}}/api/v1/email/oauth2/authorize",
+                            "host": [
+                                "{{base_url_email}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "email",
+                                "oauth2",
+                                "authorize"
+                            ]
+                        },
+                        "description": "Get Gmail OAuth authorization URL (copy URL and open in browser)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Connected Email Accounts",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url_email}}/api/v1/email/accounts",
+                            "host": [
+                                "{{base_url_email}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "email",
+                                "accounts"
+                            ]
+                        },
+                        "description": "Get list of connected email accounts"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Sync Emails",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url_email}}/api/v1/email/sync",
+                            "host": [
+                                "{{base_url_email}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "email",
+                                "sync"
+                            ]
+                        },
+                        "description": "Trigger email synchronization for all connected accounts"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Job-Related Emails",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url_email}}/api/v1/email/job-emails?page=0&size=20",
+                            "host": [
+                                "{{base_url_email}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "email",
+                                "job-emails"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "0"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "20"
+                                }
+                            ]
+                        },
+                        "description": "Get paginated list of job-related emails"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Emails by Category",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url_email}}/api/v1/email/category/INTERVIEW?page=0&size=10",
+                            "host": [
+                                "{{base_url_email}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "email",
+                                "category",
+                                "INTERVIEW"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "0"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Get emails by category (JD, INTERVIEW, OFFER, REJECTION, etc.)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Disconnect Email Account",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url_email}}/api/v1/email/accounts/1",
+                            "host": [
+                                "{{base_url_email}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "email",
+                                "accounts",
+                                "1"
+                            ]
+                        },
+                        "description": "Disconnect an email account (replace 1 with actual account ID)"
+                    },
+                    "response": []
+                }
+            ],
+            "description": "Email integration and management endpoints"
+        },
+        {
+            "name": "Health Checks",
+            "item": [
+                {
+                    "name": "Auth Service Health",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url_auth}}/actuator/health",
+                            "host": [
+                                "{{base_url_auth}}"
+                            ],
+                            "path": [
+                                "actuator",
+                                "health"
+                            ]
+                        },
+                        "description": "Check Auth Service health status"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "AI Service Health",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url_ai}}/actuator/health",
+                            "host": [
+                                "{{base_url_ai}}"
+                            ],
+                            "path": [
+                                "actuator",
+                                "health"
+                            ]
+                        },
+                        "description": "Check AI Service health status"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Email Service Health",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url_email}}/actuator/health",
+                            "host": [
+                                "{{base_url_email}}"
+                            ],
+                            "path": [
+                                "actuator",
+                                "health"
+                            ]
+                        },
+                        "description": "Check Email Service health status"
+                    },
+                    "response": []
+                }
+            ],
+            "description": "Service health check endpoints"
+        }
+    ]
+}

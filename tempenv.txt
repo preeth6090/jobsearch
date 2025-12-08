@@ -1,0 +1,68 @@
+# Database Configuration
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+POSTGRES_DB=job_assistant
+POSTGRES_USER=jobassistant
+POSTGRES_PASSWORD=changeme_secure_password
+
+# Redis Configuration
+REDIS_HOST=redis
+REDIS_PORT=6379
+REDIS_PASSWORD=changeme_redis_password
+
+# RabbitMQ Configuration
+RABBITMQ_HOST=rabbitmq
+RABBITMQ_PORT=5672
+RABBITMQ_USERNAME=admin
+RABBITMQ_PASSWORD=changeme_rabbitmq_password
+RABBITMQ_MANAGEMENT_PORT=15672
+
+# JWT Configuration
+JWT_SECRET=changeme_jwt_secret_key_minimum_256_bits_for_hs256_algorithm
+JWT_EXPIRATION_MS=86400000
+JWT_REFRESH_EXPIRATION_MS=604800000
+
+# Google OAuth Configuration
+GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_REDIRECT_URI=http://localhost:8080/api/v1/email/oauth2/callback
+
+# Google Gemini AI Configuration
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-1.5-flash
+# Options: gemini-1.5-flash (free tier), gemini-1.5-pro (paid)
+
+# Service Ports
+API_GATEWAY_PORT=8080
+AUTH_SERVICE_PORT=8081
+EMAIL_SERVICE_PORT=8082
+APPLICATION_SERVICE_PORT=8083
+TASK_SERVICE_PORT=8084
+COACH_SERVICE_PORT=8085
+AI_SERVICE_PORT=8086
+
+# Frontend Configuration
+FRONTEND_PORT=3000
+VITE_API_BASE_URL=http://localhost:8080/api/v1
+
+# Email Sync Configuration
+EMAIL_SYNC_FREQUENCY_MINUTES=30
+EMAIL_BATCH_SIZE=100
+
+# Logging
+LOG_LEVEL=INFO
+LOG_FILE_PATH=/var/log/job-assistant
+
+# Environment
+ENVIRONMENT=development
+# Options: development, staging, production
+
+# CORS Configuration
+CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
+
+# File Upload Configuration
+MAX_FILE_SIZE_MB=10
+UPLOAD_DIR=/app/uploads
+
+# Timezone
+TZ=Asia/Kolkata
