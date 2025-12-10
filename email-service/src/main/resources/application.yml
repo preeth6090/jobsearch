@@ -29,12 +29,6 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
   
-  redis:
-    host: localhost
-    port: 6379
-    password: changeme_redis_password
-    timeout: 2000ms
-  
   rabbitmq:
     host: localhost
     port: 5672
@@ -47,6 +41,14 @@ spring:
         core-size: 5
         max-size: 10
         queue-capacity: 100
+  
+  data.redis.host: localhost
+  
+  data.redis.password: changeme_redis_password
+  
+  data.redis.port: 6379
+  
+  data.redis.timeout: 2000ms
 
 server:
   port: 8082
@@ -119,16 +121,17 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
   
-  redis:
-    host: ${SPRING_REDIS_HOST}
-    port: ${SPRING_REDIS_PORT}
-    password: ${SPRING_REDIS_PASSWORD}
-  
   rabbitmq:
     host: ${SPRING_RABBITMQ_HOST}
     port: ${SPRING_RABBITMQ_PORT}
     username: ${SPRING_RABBITMQ_USERNAME}
     password: ${SPRING_RABBITMQ_PASSWORD}
+  
+  data.redis.host: ${SPRING_REDIS_HOST}
+  
+  data.redis.password: ${SPRING_REDIS_PASSWORD}
+  
+  data.redis.port: ${SPRING_REDIS_PORT}
 
 encryption:
   secret-key: ${ENCRYPTION_SECRET_KEY}

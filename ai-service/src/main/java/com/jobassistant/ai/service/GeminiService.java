@@ -52,7 +52,7 @@ public class GeminiService {
             ));
             
             // Call Gemini API
-            String endpoint = String.format("%s/%s:generateContent?key=%s", apiUrl, model, apiKey);
+            String endpoint = "%s/%s:generateContent?key=%s".formatted(apiUrl, model, apiKey);
             
             WebClient webClient = webClientBuilder
                     .baseUrl(endpoint)

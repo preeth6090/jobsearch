@@ -141,7 +141,7 @@ public class EmailSyncService {
      */
     private String buildQuery(LocalDateTime after) {
         long afterTimestamp = after.atZone(ZoneId.systemDefault()).toEpochSecond();
-        return String.format("after:%d", afterTimestamp);
+        return "after:%d".formatted(afterTimestamp);
     }
     
     /**

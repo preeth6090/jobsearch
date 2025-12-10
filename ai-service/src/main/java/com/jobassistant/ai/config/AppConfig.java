@@ -16,20 +16,20 @@ import java.time.Duration;
 @Configuration
 @EnableCaching
 public class AppConfig {
-    
+
     /**
      * WebClient builder for HTTP requests
      */
     @Bean
-    public WebClient.Builder webClientBuilder() {
+    WebClient.Builder webClientBuilder() {
         return WebClient.builder();
     }
-    
+
     /**
      * Redis cache configuration
      */
     @Bean
-    public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
+    RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
         RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig()
                 .entryTtl(Duration.ofMinutes(60))
                 .disableCachingNullValues();

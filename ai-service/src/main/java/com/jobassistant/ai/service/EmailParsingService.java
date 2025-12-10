@@ -23,14 +23,14 @@ public class EmailParsingService {
     public boolean isJobRelated(String emailSubject, String emailBody) {
         log.info("Classifying email: {}", emailSubject);
         
-        String prompt = String.format("""
+        String prompt = """
                 Analyze this email and determine if it's related to job searching, recruitment, or career opportunities.
                 
                 Subject: %s
                 Body: %s
                 
                 Respond with only 'true' or 'false'.
-                """, emailSubject, emailBody);
+                """.formatted(emailSubject, emailBody);
         
         String response = geminiService.generateContent(prompt).trim().toLowerCase();
         return response.contains("true");
@@ -42,7 +42,7 @@ public class EmailParsingService {
     public String categorizeEmail(String emailSubject, String emailBody) {
         log.info("Categorizing email: {}", emailSubject);
         
-        String prompt = String.format("""
+        String prompt = """
                 Categorize this job-related email into one of these categories:
                 - JD (Job Description / Opportunity)
                 - RESUME_REQUEST (Recruiter asking for resume/details)
@@ -56,7 +56,7 @@ public class EmailParsingService {
                 Body: %s
                 
                 Respond with only the category name in uppercase.
-                """, emailSubject, emailBody);
+                """.formatted(emailSubject, emailBody);
         
         return geminiService.generateContent(prompt).trim().toUpperCase();
     }
@@ -67,7 +67,7 @@ public class EmailParsingService {
     public Map<String, Object> extractEmailData(String emailSubject, String emailBody) {
         log.info("Extracting data from email: {}", emailSubject);
         
-        String prompt = String.format("""
+        String prompt = """
                 Extract the following information from this job-related email and return as JSON:
                 {
                   "company": "company name",
@@ -86,7 +86,7 @@ public class EmailParsingService {
                 Body: %s
                 
                 Return only valid JSON, no additional text.
-                """, emailSubject, emailBody);
+                """.formatted(emailSubject, emailBody);
         
         Map<String, Object> data = geminiService.generateStructuredContent(prompt);
         return data != null ? data : new HashMap<>();
@@ -98,7 +98,7 @@ public class EmailParsingService {
     public String generateReply(String emailSubject, String emailBody, String context) {
         log.info("Generating reply for email: {}", emailSubject);
         
-        String prompt = String.format("""
+        String prompt = """
                 Generate a professional email reply for this job-related email.
                 
                 Original Email Subject: %s
@@ -107,7 +107,7 @@ public class EmailParsingService {
                 Context: %s
                 
                 Generate a polite, professional reply. Keep it concise and friendly.
-                """, emailSubject, emailBody, context);
+                """.formatted(emailSubject, emailBody, context);
         
         return geminiService.generateContent(prompt);
     }

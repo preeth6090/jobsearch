@@ -21,7 +21,7 @@ public class EmailServiceApplication {
     }
 
     @org.springframework.context.annotation.Bean
-    public com.fasterxml.jackson.databind.Module javaTimeModule() {
+    com.fasterxml.jackson.databind.Module javaTimeModule() {
         return new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule();
     }
 }

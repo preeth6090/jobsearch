@@ -2,11 +2,13 @@ spring:
   application:
     name: ai-service
   
-  redis:
-    host: localhost
-    port: 6379
-    password: changeme_redis_password
-    timeout: 2000ms
+  data.redis.host: localhost
+  
+  data.redis.password: changeme_redis_password
+  
+  data.redis.port: 6379
+  
+  data.redis.timeout: 2000ms
 
 server:
   port: 8086
@@ -43,10 +45,11 @@ spring:
     activate:
       on-profile: docker
   
-  redis:
-    host: ${SPRING_REDIS_HOST}
-    port: ${SPRING_REDIS_PORT}
-    password: ${SPRING_REDIS_PASSWORD}
+  data.redis.host: ${SPRING_REDIS_HOST}
+  
+  data.redis.password: ${SPRING_REDIS_PASSWORD}
+  
+  data.redis.port: ${SPRING_REDIS_PORT}
 
 gemini:
   api:

@@ -27,7 +27,7 @@ public class EmailSecurityConfig {
     @Bean
     @org.springframework.context.annotation.Primary
     @org.springframework.core.annotation.Order(1)
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
