@@ -1,0 +1,670 @@
+{
+    "dashboard": {
+        "stats": {
+            "activeApplications": 12,
+            "interviewsScheduled": 3,
+            "offers": 1,
+            "tasksDueToday": 4
+        },
+        "recentActivity": [
+            {
+                "id": "1",
+                "type": "interview",
+                "title": "Interview with Google",
+                "description": "Second round technical interview scheduled",
+                "timestamp": "2024-12-09T08:00:00Z"
+            },
+            {
+                "id": "2",
+                "type": "application",
+                "title": "Applied to Microsoft",
+                "description": "Frontend Developer position",
+                "timestamp": "2024-12-09T05:00:00Z"
+            },
+            {
+                "id": "3",
+                "type": "task",
+                "title": "Completed resume update",
+                "description": "Updated resume for backend positions",
+                "timestamp": "2024-12-08T10:00:00Z"
+            },
+            {
+                "id": "4",
+                "type": "application",
+                "title": "Offer from Meta",
+                "description": "Received offer letter",
+                "timestamp": "2024-12-07T10:00:00Z"
+            }
+        ],
+        "applicationsOverTime": [
+            {
+                "date": "2024-11-01",
+                "value": 2
+            },
+            {
+                "date": "2024-11-05",
+                "value": 5
+            },
+            {
+                "date": "2024-11-10",
+                "value": 8
+            },
+            {
+                "date": "2024-11-15",
+                "value": 10
+            },
+            {
+                "date": "2024-11-20",
+                "value": 12
+            },
+            {
+                "date": "2024-11-25",
+                "value": 15
+            }
+        ],
+        "successRate": {
+            "total": 15,
+            "interviewing": 3,
+            "offers": 1
+        }
+    },
+    "applications": [
+        {
+            "id": "1",
+            "userId": "1",
+            "companyName": "Google",
+            "position": "Senior Software Engineer",
+            "location": "Bangalore",
+            "salary": "₹35-45 LPA",
+            "status": "interviewing",
+            "stage": "technical",
+            "appliedDate": "2024-11-15",
+            "lastUpdated": "2024-12-08",
+            "description": "Backend development with distributed systems",
+            "jobUrl": "https://careers.google.com/jobs/123",
+            "contactEmail": "recruiter@google.com",
+            "contactName": "John Doe",
+            "notes": "Strong fit for distributed systems team",
+            "tags": [
+                "Java",
+                "Spring Boot",
+                "Microservices",
+                "Kubernetes"
+            ],
+            "priority": "high"
+        },
+        {
+            "id": "2",
+            "userId": "1",
+            "companyName": "Microsoft",
+            "position": "Frontend Developer",
+            "location": "Hyderabad",
+            "salary": "₹30-40 LPA",
+            "status": "applied",
+            "stage": "screening",
+            "appliedDate": "2024-12-09",
+            "lastUpdated": "2024-12-09",
+            "description": "Build modern web applications with React",
+            "jobUrl": "https://careers.microsoft.com/jobs/456",
+            "contactEmail": "hr@microsoft.com",
+            "contactName": "Sarah Smith",
+            "notes": "Waiting for recruiter response",
+            "tags": [
+                "React",
+                "TypeScript",
+                "Azure"
+            ],
+            "priority": "medium"
+        },
+        {
+            "id": "3",
+            "userId": "1",
+            "companyName": "Meta",
+            "position": "Full Stack Engineer",
+            "location": "Remote",
+            "salary": "₹40-50 LPA",
+            "status": "offer",
+            "stage": "offer",
+            "appliedDate": "2024-11-10",
+            "lastUpdated": "2024-12-07",
+            "description": "Work on Meta's core products",
+            "jobUrl": "https://www.metacareers.com/jobs/789",
+            "contactEmail": "hiring@meta.com",
+            "contactName": "Mike Johnson",
+            "notes": "Offer deadline: Dec 12",
+            "tags": [
+                "React",
+                "Node.js",
+                "GraphQL"
+            ],
+            "priority": "high"
+        },
+        {
+            "id": "4",
+            "userId": "1",
+            "companyName": "Amazon",
+            "position": "SDE II",
+            "location": "Mumbai",
+            "salary": "₹32-42 LPA",
+            "status": "screening",
+            "stage": "hr",
+            "appliedDate": "2024-11-20",
+            "lastUpdated": "2024-12-05",
+            "description": "E-commerce platform development",
+            "jobUrl": "https://amazon.jobs/en/jobs/321",
+            "contactEmail": "recruitment@amazon.com",
+            "contactName": "Emily Davis",
+            "notes": "HR screening scheduled for Dec 10",
+            "tags": [
+                "Java",
+                "AWS",
+                "DynamoDB"
+            ],
+            "priority": "medium"
+        },
+        {
+            "id": "5",
+            "userId": "1",
+            "companyName": "Netflix",
+            "position": "Senior Backend Engineer",
+            "location": "Bangalore",
+            "salary": "₹45-55 LPA",
+            "status": "saved",
+            "stage": "saved",
+            "appliedDate": null,
+            "lastUpdated": "2024-12-08",
+            "description": "Build scalable streaming infrastructure",
+            "jobUrl": "https://jobs.netflix.com/jobs/654",
+            "contactEmail": null,
+            "contactName": null,
+            "notes": "Need to tailor resume before applying",
+            "tags": [
+                "Java",
+                "Spring",
+                "Kafka",
+                "Microservices"
+            ],
+            "priority": "low"
+        }
+    ],
+    "tasks": [
+        {
+            "id": "1",
+            "userId": "1",
+            "title": "Prepare for Google interview",
+            "description": "Review system design and data structures",
+            "dueDate": "2024-12-15T10:00:00Z",
+            "priority": "high",
+            "status": "pending",
+            "type": "interview_prep",
+            "applicationId": "1",
+            "createdAt": "2024-12-08T10:00:00Z",
+            "updatedAt": "2024-12-08T10:00:00Z"
+        },
+        {
+            "id": "2",
+            "userId": "1",
+            "title": "Follow up with Amazon recruiter",
+            "description": "Send email about interview timeline",
+            "dueDate": "2024-12-10T09:00:00Z",
+            "priority": "medium",
+            "status": "pending",
+            "type": "follow_up",
+            "applicationId": "4",
+            "createdAt": "2024-12-07T14:00:00Z",
+            "updatedAt": "2024-12-07T14:00:00Z"
+        },
+        {
+            "id": "3",
+            "userId": "1",
+            "title": "Accept Meta offer",
+            "description": "Review and sign offer letter",
+            "dueDate": "2024-12-12T17:00:00Z",
+            "priority": "high",
+            "status": "pending",
+            "type": "offer_action",
+            "applicationId": "3",
+            "createdAt": "2024-12-07T11:00:00Z",
+            "updatedAt": "2024-12-07T11:00:00Z"
+        },
+        {
+            "id": "4",
+            "userId": "1",
+            "title": "Update resume for Netflix",
+            "description": "Highlight streaming and microservices experience",
+            "dueDate": "2024-12-11T12:00:00Z",
+            "priority": "low",
+            "status": "completed",
+            "type": "resume_update",
+            "applicationId": "5",
+            "createdAt": "2024-12-06T10:00:00Z",
+            "updatedAt": "2024-12-09T09:00:00Z"
+        }
+    ],
+    "profile": {
+        "id": "1",
+        "fullName": "Test User",
+        "email": "test@example.com",
+        "phone": "+919876543210",
+        "currentRole": "Senior Software Engineer",
+        "company": "Tech Corp",
+        "yearsOfExperience": 5,
+        "preferredLocations": [
+            "Bangalore",
+            "Hyderabad",
+            "Mumbai",
+            "Remote"
+        ],
+        "expectedCtc": 3000000,
+        "currentCtc": 2500000,
+        "noticePeriod": 60,
+        "skills": [
+            "Java",
+            "Spring Boot",
+            "React",
+            "TypeScript",
+            "AWS",
+            "Microservices",
+            "Docker",
+            "Kubernetes"
+        ],
+        "education": [
+            {
+                "degree": "B.Tech",
+                "field": "Computer Science",
+                "institution": "IIT Bangalore",
+                "year": 2018
+            }
+        ],
+        "experience": [
+            {
+                "company": "Tech Corp",
+                "role": "Senior Software Engineer",
+                "duration": "2021 - Present",
+                "description": "Leading backend team"
+            },
+            {
+                "company": "Startup Inc",
+                "role": "Software Engineer",
+                "duration": "2018 - 2021",
+                "description": "Full stack development"
+            }
+        ],
+        "resumeUrl": null,
+        "linkedinUrl": "https://linkedin.com/in/testuser",
+        "githubUrl": "https://github.com/testuser"
+    },
+    "interviews": [
+        {
+            "id": "1",
+            "userId": "1",
+            "applicationId": "1",
+            "round": "Technical Round 2",
+            "scheduledDate": "2024-12-15T10:00:00Z",
+            "duration": 60,
+            "type": "technical",
+            "mode": "video",
+            "interviewerName": "John Doe",
+            "interviewerRole": "Senior Engineer",
+            "meetingLink": "https://meet.google.com/abc-defg-hij",
+            "notes": "Focus on system design - design Netflix-like streaming service",
+            "status": "scheduled",
+            "feedback": null
+        },
+        {
+            "id": "2",
+            "userId": "1",
+            "applicationId": "4",
+            "round": "HR Screening",
+            "scheduledDate": "2024-12-10T14:00:00Z",
+            "duration": 30,
+            "type": "hr",
+            "mode": "phone",
+            "interviewerName": "Emily Davis",
+            "interviewerRole": "HR Manager",
+            "meetingLink": null,
+            "notes": "Discuss expectations and compensation",
+            "status": "scheduled",
+            "feedback": null
+        }
+    ],
+    "emailAccounts": [
+        {
+            "id": "1",
+            "userId": "1",
+            "email": "test@gmail.com",
+            "provider": "gmail",
+            "isConnected": true,
+            "lastSyncedAt": "2024-12-09T10:00:00Z",
+            "syncStatus": "success"
+        }
+    ],
+    "jobEmails": [
+        {
+            "id": "1",
+            "userId": "1",
+            "emailAccountId": "1",
+            "subject": "Interview Invitation - Google",
+            "from": "recruiter@google.com",
+            "receivedAt": "2024-12-08T09:00:00Z",
+            "category": "INTERVIEW",
+            "isJobRelated": true,
+            "applicationId": "1",
+            "body": "We would like to invite you for a technical interview..."
+        },
+        {
+            "id": "2",
+            "userId": "1",
+            "emailAccountId": "1",
+            "subject": "Job Opportunity - Microsoft Frontend Developer",
+            "from": "hr@microsoft.com",
+            "receivedAt": "2024-12-09T08:00:00Z",
+            "category": "JD",
+            "isJobRelated": true,
+            "applicationId": "2",
+            "body": "We have an exciting opportunity for a Frontend Developer position..."
+        }
+    ],
+    "jobDescriptions": [
+        {
+            "id": "1",
+            "userId": "1",
+            "applicationId": "1",
+            "content": "We are looking for a Senior Software Engineer with 5+ years of experience in Java, Spring Boot, Microservices, distributed systems, and cloud technologies. Strong problem-solving skills and system design experience required.",
+            "parsedSkills": [
+                "Java",
+                "Spring Boot",
+                "Kubernetes",
+                "Microservices",
+                "Distributed Systems"
+            ],
+            "matchScore": 85,
+            "analyzedAt": "2024-11-15T10:00:00Z"
+        }
+    ],
+    "interviewQuestions": [
+        {
+            "id": "1",
+            "userId": "1",
+            "applicationId": "1",
+            "question": "Design a distributed caching system like Redis",
+            "category": "system_design",
+            "difficulty": "hard",
+            "tips": "Focus on consistency, availability, partitioning, eviction strategies"
+        },
+        {
+            "id": "2",
+            "userId": "1",
+            "applicationId": "1",
+            "question": "Explain the differences between HashMap and ConcurrentHashMap",
+            "category": "technical",
+            "difficulty": "medium",
+            "tips": "Discuss thread-safety, performance, use cases"
+        }
+    ],
+    "insights": {
+        "applicationsByStage": {
+            "saved": 1,
+            "applied": 1,
+            "screening": 1,
+            "technical": 1,
+            "hr": 0,
+            "offer": 1,
+            "rejected": 0
+        },
+        "applicationsByMonth": [
+            {
+                "month": "2024-11",
+                "count": 3
+            },
+            {
+                "month": "2024-12",
+                "count": 2
+            }
+        ],
+        "responseRate": {
+            "total": 4,
+            "responded": 3,
+            "rate": 75
+        },
+        "averageTimeToResponse": 5,
+        "topCompanies": [
+            {
+                "name": "Google",
+                "count": 1
+            },
+            {
+                "name": "Microsoft",
+                "count": 1
+            }
+        ],
+        "topSkills": [
+            {
+                "skill": "Java",
+                "count": 3
+            },
+            {
+                "skill": "React",
+                "count": 2
+            },
+            {
+                "skill": "Microservices",
+                "count": 2
+            }
+        ]
+    },
+    "resumes": [
+        {
+            "id": "1",
+            "userId": "1",
+            "name": "Senior Software Engineer - General",
+            "fileName": "resume_general.pdf",
+            "fileSize": 245600,
+            "uploadDate": "2024-11-15T10:00:00Z",
+            "isDefault": true,
+            "version": "v2.1",
+            "tailoredFor": "General Applications"
+        },
+        {
+            "id": "2",
+            "userId": "1",
+            "name": "Backend Specialist Resume",
+            "fileName": "resume_backend.pdf",
+            "fileSize": 238400,
+            "uploadDate": "2024-12-01T14:30:00Z",
+            "isDefault": false,
+            "version": "v1.0",
+            "tailoredFor": "Backend/Microservices roles"
+        },
+        {
+            "id": "3",
+            "userId": "1",
+            "name": "Full Stack Developer Resume",
+            "fileName": "resume_fullstack.pdf",
+            "fileSize": 251200,
+            "uploadDate": "2024-11-20T09:15:00Z",
+            "isDefault": false,
+            "version": "v1.5",
+            "tailoredFor": "Full Stack positions"
+        }
+    ],
+    "jobListings": [
+        {
+            "id": "jl-1",
+            "title": "Senior Software Engineer",
+            "company": "Google",
+            "location": "Bangalore",
+            "salaryMin": 3500000,
+            "salaryMax": 4500000,
+            "type": "Full-time",
+            "experience": "5-8 years",
+            "postedDate": "2024-12-08T10:00:00Z",
+            "description": "Build scalable distributed systems",
+            "skills": [
+                "Java",
+                "Spring Boot",
+                "Kubernetes",
+                "Microservices"
+            ],
+            "matchScore": 92,
+            "isSaved": false
+        },
+        {
+            "id": "jl-2",
+            "title": "Frontend Developer",
+            "company": "Microsoft",
+            "location": "Hyderabad",
+            "salaryMin": 3000000,
+            "salaryMax": 4000000,
+            "type": "Full-time",
+            "experience": "4-6 years",
+            "postedDate": "2024-12-09T08:00:00Z",
+            "description": "Build modern web applications with React",
+            "skills": [
+                "React",
+                "TypeScript",
+                "Azure",
+                "CSS"
+            ],
+            "matchScore": 88,
+            "isSaved": true
+        },
+        {
+            "id": "jl-3",
+            "title": "DevOps Engineer",
+            "company": "Amazon",
+            "location": "Mumbai",
+            "salaryMin": 3200000,
+            "salaryMax": 4200000,
+            "type": "Full-time",
+            "experience": "5-7 years",
+            "postedDate": "2024-12-07T12:00:00Z",
+            "description": "Manage cloud infrastructure and CI/CD pipelines",
+            "skills": [
+                "AWS",
+                "Docker",
+                "Kubernetes",
+                "Terraform"
+            ],
+            "matchScore": 75,
+            "isSaved": false
+        },
+        {
+            "id": "jl-4",
+            "title": "Full Stack Engineer",
+            "company": "Netflix",
+            "location": "Bangalore",
+            "salaryMin": 4000000,
+            "salaryMax": 5000000,
+            "type": "Full-time",
+            "experience": "5-8 years",
+            "postedDate": "2024-12-06T15:00:00Z",
+            "description": "Work on streaming platform features",
+            "skills": [
+                "React",
+                "Node.js",
+                "Java",
+                "Microservices"
+            ],
+            "matchScore": 90,
+            "isSaved": true
+        },
+        {
+            "id": "jl-5",
+            "title": "Backend Engineer",
+            "company": "Uber",
+            "location": "Remote",
+            "salaryMin": 3800000,
+            "salaryMax": 4800000,
+            "type": "Full-time",
+            "experience": "6-9 years",
+            "postedDate": "2024-12-05T11:00:00Z",
+            "description": "Build scalable backend services",
+            "skills": [
+                "Java",
+                "Spring",
+                "PostgreSQL",
+                "Redis"
+            ],
+            "matchScore": 85,
+            "isSaved": false
+        }
+    ],
+    "savedJobs": [
+        "jl-2",
+        "jl-4"
+    ],
+    "notifications": [
+        {
+            "id": "n-1",
+            "userId": "1",
+            "type": "application",
+            "title": "Application Status Updated",
+            "message": "Your application at Google has moved to Technical Interview stage",
+            "applicationId": "1",
+            "createdAt": "2024-12-08T14:30:00Z",
+            "isRead": false,
+            "actionUrl": "/app/applications"
+        },
+        {
+            "id": "n-2",
+            "userId": "1",
+            "type": "interview",
+            "title": "Interview Reminder",
+            "message": "Technical interview with Google tomorrow at 10:00 AM",
+            "applicationId": "1",
+            "createdAt": "2024-12-08T09:00:00Z",
+            "isRead": false,
+            "actionUrl": "/app/applications"
+        },
+        {
+            "id": "n-3",
+            "userId": "1",
+            "type": "task",
+            "title": "Task Deadline Approaching",
+            "message": "Follow up with Amazon recruiter is due tomorrow",
+            "taskId": "2",
+            "createdAt": "2024-12-08T10:00:00Z",
+            "isRead": true,
+            "actionUrl": "/app/tasks"
+        },
+        {
+            "id": "n-4",
+            "userId": "1",
+            "type": "offer",
+            "title": "Offer Received!",
+            "message": "Congratulations! You received an offer from Meta",
+            "applicationId": "3",
+            "createdAt": "2024-12-07T10:00:00Z",
+            "isRead": true,
+            "actionUrl": "/app/applications"
+        },
+        {
+            "id": "n-5",
+            "userId": "1",
+            "type": "system",
+            "title": "Welcome to Job Search AI Assistant",
+            "message": "Get started by adding your first job application",
+            "createdAt": "2024-11-01T08:00:00Z",
+            "isRead": true,
+            "actionUrl": "/app/dashboard"
+        }
+    ],
+    "userSettings": {
+        "userId": "1",
+        "theme": "light",
+        "themePreset": "default",
+        "compactMode": false,
+        "emailNotifications": true,
+        "pushNotifications": true,
+        "notificationPreferences": {
+            "applicationUpdates": true,
+            "interviewReminders": true,
+            "taskDeadlines": true,
+            "offerAlerts": true,
+            "systemAnnouncements": false
+        },
+        "language": "en",
+        "timezone": "Asia/Kolkata"
+    }
+}
