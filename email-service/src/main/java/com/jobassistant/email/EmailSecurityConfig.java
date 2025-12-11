@@ -32,7 +32,9 @@ public class EmailSecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/v1/email/**").authenticated() // Secure all email endpoints
+                .requestMatchers("/api/v1/email/oauth2/**").permitAll() // Allow OAuth endpoints without auth
+                .requestMatchers("/api/v1/email/accounts/connect/**").permitAll() // Allow connect endpoints
+                .requestMatchers("/api/v1/email/**").authenticated() // Secure all other email endpoints
                 .anyRequest().permitAll() // Allow actuator/health etc
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

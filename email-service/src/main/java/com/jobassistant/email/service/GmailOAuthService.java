@@ -1,22 +1,22 @@
 package com.jobassistant.email.service;
 
-import com.google.api.client.auth.oauth2.AuthorizationCodeFlow;
-import com.google.api.client.auth.oauth2.BearerToken;
-import com.google.api.client.auth.oauth2.ClientParametersAuthentication;
-import com.google.api.client.auth.oauth2.Credential;
 import com.google.api.client.auth.oauth2.TokenResponse;
 import com.google.api.client.googleapis.auth.oauth2.GoogleAuthorizationCodeFlow;
+import com.google.api.client.googleapis.auth.oauth2.GoogleRefreshTokenRequest;
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
-import com.google.api.client.http.GenericUrl;
 import com.google.api.client.http.HttpTransport;
+import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.JsonFactory;
 import com.google.api.client.json.gson.GsonFactory;
+import com.google.api.services.oauth2.Oauth2;
+import com.google.api.services.oauth2.model.Userinfo;
 import com.jobassistant.common.exception.BusinessException;
-import com.jobassistant.common.exception.ValidationException;
-import com.jobassistant.email.dto.EmailAccountDto;
+import com.jobassistant.email.dto.GmailConnectionStatusDto;
 import com.jobassistant.email.dto.OAuthUrlResponse;
 import com.jobassistant.email.entity.EmailAccount;
+import com.jobassistant.email.entity.GmailToken;
 import com.jobassistant.email.repository.EmailAccountRepository;
+import com.jobassistant.email.repository.GmailTokenRepository;
 import com.jobassistant.email.util.EncryptionUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,6 +38,7 @@ import java.util.UUID;
 @Slf4j
 public class GmailOAuthService {
     
+    private final GmailTokenRepository gmailTokenRepository;
     private final EmailAccountRepository emailAccountRepository;
     private final EncryptionUtil encryptionUtil;
     
@@ -87,12 +88,14 @@ public class GmailOAuthService {
             .setAccessType("offline") // Get refresh token
             .build();
             
-            // Generate state token for CSRF protection
-            String state = UUID.randomUUID().toString();
+            // Generate state token for CSRF protection with userId embedded
+            // Format: userId_randomUUID (e.g., "12_057fba6e-0d0f-4e07-8633-4aeba0add72e")
+            String state = userId + "_" + UUID.randomUUID().toString();
             
             String authUrl = flow.newAuthorizationUrl()
                     .setRedirectUri(redirectUri)
                     .setState(state)
+                    .set("prompt", "consent") // Force consent to get refresh token
                     .build();
             
             log.info("Authorization URL generated successfully");
@@ -112,7 +115,7 @@ public class GmailOAuthService {
      * Handle OAuth callback and store tokens
      */
     @Transactional
-    public EmailAccountDto handleOAuthCallback(Long userId, String code, String state) {
+    public GmailConnectionStatusDto handleOAuthCallback(Long userId, String code, String state) {
         log.info("Handling OAuth callback for user: {}", userId);
         
         try {
@@ -123,7 +126,9 @@ public class GmailOAuthService {
                     clientId,
                     clientSecret,
                     scopes
-            ).build();
+            ).setAccessType("offline")
+             .setApprovalPrompt("force")
+             .build();
             
             TokenResponse tokenResponse = flow.newTokenRequest(code)
                     .setRedirectUri(redirectUri)
@@ -132,47 +137,64 @@ public class GmailOAuthService {
             String accessToken = tokenResponse.getAccessToken();
             String refreshToken = tokenResponse.getRefreshToken();
             Long expiresInSeconds = tokenResponse.getExpiresInSeconds();
+            String scope = tokenResponse.getScope();
             
             // Get user email from Google
             String userEmail = getUserEmailFromToken(accessToken);
             
-            // Check if account already exists
-            EmailAccount existingAccount = emailAccountRepository
-                    .findByUserIdAndEmailAddress(userId, userEmail)
+            LocalDateTime expiresAt = LocalDateTime.now().plusSeconds(expiresInSeconds != null ? expiresInSeconds : 3600);
+            
+            // Check if token already exists for this user
+            GmailToken existingToken = gmailTokenRepository
+                    .findByUserId(userId)
                     .orElse(null);
             
-            if (existingAccount != null) {
-                // Update existing account
-                existingAccount.setAccessToken(encryptionUtil.encrypt(accessToken));
-                existingAccount.setRefreshToken(encryptionUtil.encrypt(refreshToken));
-                existingAccount.setTokenExpiry(LocalDateTime.now().plusSeconds(expiresInSeconds));
-                existingAccount.setIsActive(true);
+            if (existingToken != null) {
+                // Update existing token
+                existingToken.setEmailAddress(userEmail);
+                existingToken.setAccessToken(encryptionUtil.encrypt(accessToken));
+                if (refreshToken != null) {
+                    existingToken.setRefreshToken(encryptionUtil.encrypt(refreshToken));
+                }
+                existingToken.setTokenType("Bearer");
+                existingToken.setExpiresAt(expiresAt);
+                existingToken.setScope(scope);
+                existingToken.setIsActive(true);
+                existingToken.setConnectedAt(LocalDateTime.now());
                 
-                emailAccountRepository.save(existingAccount);
-                log.info("Updated existing email account: {}", userEmail);
+                gmailTokenRepository.save(existingToken);
+                log.info("Updated existing Gmail token for user: {}", userId);
                 
-                return mapToDto(existingAccount);
+                // Also update or create EmailAccount entry
+                createOrUpdateEmailAccount(userId, userEmail, accessToken, refreshToken, expiresAt);
+                
+                return mapToConnectionStatus(existingToken);
             } else {
-                // Create new account
-                EmailAccount newAccount = EmailAccount.builder()
+                // Create new token
+                GmailToken newToken = GmailToken.builder()
                         .userId(userId)
-                        .provider("gmail")
                         .emailAddress(userEmail)
                         .accessToken(encryptionUtil.encrypt(accessToken))
-                        .refreshToken(encryptionUtil.encrypt(refreshToken))
-                        .tokenExpiry(LocalDateTime.now().plusSeconds(expiresInSeconds))
+                        .refreshToken(encryptionUtil.encrypt(refreshToken != null ? refreshToken : ""))
+                        .tokenType("Bearer")
+                        .expiresAt(expiresAt)
+                        .scope(scope)
+                        .connectedAt(LocalDateTime.now())
                         .isActive(true)
                         .build();
                 
-                emailAccountRepository.save(newAccount);
-                log.info("Created new email account: {}", userEmail);
+                gmailTokenRepository.save(newToken);
+                log.info("Created new Gmail token for user: {}", userId);
                 
-                return mapToDto(newAccount);
+                // Also create EmailAccount entry
+                createOrUpdateEmailAccount(userId, userEmail, accessToken, refreshToken, expiresAt);
+                
+                return mapToConnectionStatus(newToken);
             }
             
         } catch (Exception e) {
             log.error("Error handling OAuth callback", e);
-            throw new BusinessException("OAUTH_ERROR", "Failed to complete OAuth authorization");
+            throw new BusinessException("OAUTH_ERROR", "Failed to complete OAuth authorization: " + e.getMessage());
         }
     }
     
@@ -180,81 +202,214 @@ public class GmailOAuthService {
      * Get user email from access token
      */
     private String getUserEmailFromToken(String accessToken) {
-        // In a real implementation, call Google's userinfo endpoint
-        // For now, we'll extract from token or use a placeholder
-        // This should be replaced with actual Google API call
-        return "user@gmail.com"; // TODO: Implement actual email extraction
+        try {
+            // Use Google's userinfo endpoint directly with Java HTTP Client
+            java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
+            java.net.http.HttpRequest request = java.net.http.HttpRequest.newBuilder()
+                    .uri(java.net.URI.create("https://www.googleapis.com/oauth2/v2/userinfo"))
+                    .header("Authorization", "Bearer " + accessToken)
+                    .GET()
+                    .build();
+            
+            java.net.http.HttpResponse<String> response = client.send(request, 
+                    java.net.http.HttpResponse.BodyHandlers.ofString());
+            
+            if (response.statusCode() != 200) {
+                log.error("Failed to get user info, status: {}, body: {}", 
+                        response.statusCode(), response.body());
+                throw new BusinessException("OAUTH_ERROR", "Failed to get user email from token");
+            }
+            
+            // Parse email from JSON response
+            String responseBody = response.body();
+            com.google.gson.JsonObject jsonObject = com.google.gson.JsonParser.parseString(responseBody)
+                    .getAsJsonObject();
+            
+            return jsonObject.get("email").getAsString();
+        } catch (Exception e) {
+            log.error("Error getting user email from token", e);
+            throw new BusinessException("OAUTH_ERROR", "Failed to get user email from token");
+        }
     }
     
     /**
      * Refresh access token
      */
     @Transactional
-    public void refreshAccessToken(EmailAccount account) {
-        log.info("Refreshing access token for account: {}", account.getEmailAddress());
+    public void refreshAccessToken(GmailToken token) {
+        log.info("Refreshing access token for user: {}", token.getUserId());
         
         try {
-            String decryptedRefreshToken = encryptionUtil.decrypt(account.getRefreshToken());
+            String decryptedRefreshToken = encryptionUtil.decrypt(token.getRefreshToken());
             
-            GoogleAuthorizationCodeFlow flow = new GoogleAuthorizationCodeFlow.Builder(
+            if (decryptedRefreshToken == null || decryptedRefreshToken.trim().isEmpty()) {
+                throw new IllegalStateException("Refresh token is null or empty after decryption");
+            }
+            
+            log.debug("Refresh token length: {}", decryptedRefreshToken.length());
+            
+            // Use RefreshTokenRequest instead of newTokenRequest
+            GoogleRefreshTokenRequest refreshRequest = new GoogleRefreshTokenRequest(
                     getHttpTransport(),
                     JSON_FACTORY,
+                    decryptedRefreshToken,
                     clientId,
-                    clientSecret,
-                    scopes
-            ).build();
+                    clientSecret
+            );
             
-            TokenResponse tokenResponse = flow.newTokenRequest(decryptedRefreshToken)
-                    .setGrantType("refresh_token")
-                    .execute();
+            TokenResponse tokenResponse = refreshRequest.execute();
             
             String newAccessToken = tokenResponse.getAccessToken();
             Long expiresInSeconds = tokenResponse.getExpiresInSeconds();
             
-            // Update account with new token
-            account.setAccessToken(encryptionUtil.encrypt(newAccessToken));
-            account.setTokenExpiry(LocalDateTime.now().plusSeconds(expiresInSeconds));
+            // Update token with new access token
+            token.setAccessToken(encryptionUtil.encrypt(newAccessToken));
+            token.setExpiresAt(LocalDateTime.now().plusSeconds(expiresInSeconds != null ? expiresInSeconds : 3600));
             
-            emailAccountRepository.save(account);
-            log.info("Access token refreshed successfully");
+            gmailTokenRepository.save(token);
+            log.info("Access token refreshed successfully. New expiry: {}", token.getExpiresAt());
             
         } catch (Exception e) {
             log.error("Error refreshing access token", e);
-            throw new BusinessException("OAUTH_ERROR", "Failed to refresh access token");
+            throw new BusinessException("OAUTH_ERROR", "Failed to refresh access token: " + e.getMessage());
         }
     }
     
     /**
      * Get valid access token (refresh if expired)
      */
-    public String getValidAccessToken(EmailAccount account) {
+    public String getValidAccessToken(Long userId) {
+        GmailToken token = gmailTokenRepository.findByUserId(userId)
+                .orElseThrow(() -> new BusinessException("TOKEN_NOT_FOUND", "Gmail token not found for user"));
+        
         // Check if token is expired or about to expire (within 5 minutes)
-        if (account.getTokenExpiry() == null || 
-            account.getTokenExpiry().isBefore(LocalDateTime.now().plusMinutes(5))) {
-            refreshAccessToken(account);
-            // Reload account to get updated token
-            account = emailAccountRepository.findById(account.getId())
-                    .orElseThrow(() -> new BusinessException("ACCOUNT_NOT_FOUND", "Email account not found"));
+        if (token.getExpiresAt() == null || 
+            token.getExpiresAt().isBefore(LocalDateTime.now().plusMinutes(5))) {
+            refreshAccessToken(token);
+            // Reload token to get updated access token
+            token = gmailTokenRepository.findById(token.getId())
+                    .orElseThrow(() -> new BusinessException("TOKEN_NOT_FOUND", "Gmail token not found"));
         }
         
-        return encryptionUtil.decrypt(account.getAccessToken());
+        return encryptionUtil.decrypt(token.getAccessToken());
     }
     
     /**
-     * Map entity to DTO
+     * Get connection status
      */
-    private EmailAccountDto mapToDto(EmailAccount account) {
-        boolean tokenExpired = account.getTokenExpiry() != null && 
-                               account.getTokenExpiry().isBefore(LocalDateTime.now());
+    public GmailConnectionStatusDto getConnectionStatus(Long userId) {
+        log.info("Getting Gmail connection status for user: {}", userId);
         
-        return EmailAccountDto.builder()
-                .id(account.getId())
-                .provider(account.getProvider())
-                .emailAddress(account.getEmailAddress())
-                .isActive(account.getIsActive())
-                .lastSyncAt(account.getLastSyncAt() != null ? account.getLastSyncAt().toString() : null)
-                .createdAt(account.getCreatedAt() != null ? account.getCreatedAt().toString() : null)
+        GmailToken token = gmailTokenRepository.findByUserId(userId).orElse(null);
+        
+        if (token == null) {
+            return GmailConnectionStatusDto.builder()
+                    .connected(false)
+                    .tokenExpired(false)
+                    .build();
+        }
+        
+        return mapToConnectionStatus(token);
+    }
+    
+    /**
+     * Revoke Gmail access
+     */
+    @Transactional
+    public void revokeAccess(Long userId) {
+        log.info("Revoking Gmail access for user: {}", userId);
+        
+        GmailToken token = gmailTokenRepository.findByUserId(userId)
+                .orElseThrow(() -> new BusinessException("TOKEN_NOT_FOUND", "Gmail token not found for user"));
+        
+        try {
+            // Optionally revoke token with Google (best practice)
+            String accessToken = encryptionUtil.decrypt(token.getAccessToken());
+            // Call Google's revoke endpoint if needed
+            
+            // Delete token from database
+            gmailTokenRepository.delete(token);
+            log.info("Gmail access revoked successfully for user: {}", userId);
+            
+        } catch (Exception e) {
+            log.error("Error revoking Gmail access", e);
+            throw new BusinessException("OAUTH_ERROR", "Failed to revoke Gmail access: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Update last sync time
+     */
+    @Transactional
+    public void updateLastSyncTime(Long userId) {
+        GmailToken token = gmailTokenRepository.findByUserId(userId)
+                .orElseThrow(() -> new BusinessException("TOKEN_NOT_FOUND", "Gmail token not found for user"));
+        
+        token.setLastSyncAt(LocalDateTime.now());
+        gmailTokenRepository.save(token);
+    }
+    
+    /**
+     * Create or update EmailAccount entry (for frontend compatibility)
+     */
+    private void createOrUpdateEmailAccount(Long userId, String emailAddress, String accessToken, String refreshToken, LocalDateTime expiresAt) {
+        try {
+            EmailAccount existingAccount = emailAccountRepository
+                    .findByUserIdAndProvider(userId, "GMAIL")
+                    .stream()
+                    .findFirst()
+                    .orElse(null);
+            
+            if (existingAccount != null) {
+                // Update existing account
+                existingAccount.setEmailAddress(emailAddress);
+                existingAccount.setAccessToken(encryptionUtil.encrypt(accessToken));
+                if (refreshToken != null) {
+                    existingAccount.setRefreshToken(encryptionUtil.encrypt(refreshToken));
+                }
+                existingAccount.setTokenExpiry(expiresAt);
+                existingAccount.setIsActive(true);
+                existingAccount.setLastSyncAt(LocalDateTime.now());
+                
+                emailAccountRepository.save(existingAccount);
+                log.info("Updated EmailAccount for user: {}", userId);
+            } else {
+                // Create new account
+                EmailAccount newAccount = EmailAccount.builder()
+                        .userId(userId)
+                        .provider("GMAIL")
+                        .emailAddress(emailAddress)
+                        .accessToken(encryptionUtil.encrypt(accessToken))
+                        .refreshToken(encryptionUtil.encrypt(refreshToken != null ? refreshToken : ""))
+                        .tokenExpiry(expiresAt)
+                        .isActive(true)
+                        .lastSyncAt(LocalDateTime.now())
+                        .build();
+                
+                emailAccountRepository.save(newAccount);
+                log.info("Created EmailAccount for user: {}", userId);
+            }
+        } catch (Exception e) {
+            log.error("Failed to create/update EmailAccount", e);
+            // Don't throw - this is supplementary
+        }
+    }
+    
+    /**
+     * Map entity to connection status DTO
+     */
+    private GmailConnectionStatusDto mapToConnectionStatus(GmailToken token) {
+        boolean tokenExpired = token.getExpiresAt() != null && 
+                               token.getExpiresAt().isBefore(LocalDateTime.now());
+        
+        return GmailConnectionStatusDto.builder()
+                .connected(token.getIsActive())
+                .emailAddress(token.getEmailAddress())
+                .connectedAt(token.getConnectedAt() != null ? token.getConnectedAt().toString() : null)
+                .lastSyncAt(token.getLastSyncAt() != null ? token.getLastSyncAt().toString() : null)
+                .expiresAt(token.getExpiresAt() != null ? token.getExpiresAt().toString() : null)
                 .tokenExpired(tokenExpired)
+                .scope(token.getScope())
                 .build();
     }
 }

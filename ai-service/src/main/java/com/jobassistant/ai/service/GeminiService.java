@@ -80,7 +80,16 @@ public class GeminiService {
             return generatedText;
             
         } catch (Exception e) {
-            log.error("Error calling Gemini API", e);
+            log.error("Error calling Gemini API: {}", e.getMessage());
+            
+            // Check if it's a quota/rate limit error
+            if (e.getMessage() != null && (e.getMessage().contains("429") || 
+                e.getMessage().contains("quota") || 
+                e.getMessage().contains("RESOURCE_EXHAUSTED"))) {
+                log.warn("Gemini API quota exceeded. Returning null to trigger fallback.");
+                return null; // Allow fallback to GROQ or default behavior
+            }
+            
             throw new RuntimeException("Failed to generate content from Gemini API", e);
         }
     }

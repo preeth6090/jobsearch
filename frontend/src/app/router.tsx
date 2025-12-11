@@ -1,6 +1,7 @@
 import { createRouter, createRoute, createRootRoute, Outlet } from '@tanstack/react-router';
 import { RouterProvider as TanStackRouterProvider } from '@tanstack/react-router';
 import { AuthLayout } from '@/layouts/AuthLayout';
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import DashboardPage from '@/features/dashboard/pages/DashboardPage';
 import ApplicationsPage from '@/features/applications/pages/ApplicationsPage';
 import TasksPage from '@/features/tasks/pages/TasksPage';
@@ -13,6 +14,7 @@ import ResumeLibraryPage from '@/features/resume-library/pages/ResumeLibraryPage
 import JobSearchPage from '@/features/job-search/pages/JobSearchPage';
 import SettingsPage from '@/features/settings/pages/SettingsPage';
 import NotificationsPage from '@/features/notifications/pages/NotificationsPage';
+import EmailsPage from '@/features/emails/pages/EmailsPage';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import SignUpPage from '@/features/auth/pages/SignUpPage';
 import ForgotPasswordPage from '@/features/auth/pages/ForgotPasswordPage';
@@ -30,15 +32,17 @@ const indexRoute = createRoute({
     component: LandingPage,
 });
 
-// App layout route
+// App layout route - PROTECTED
 const appRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/app',
     component: function AppLayout() {
         return (
-            <AuthLayout>
-                <Outlet />
-            </AuthLayout>
+            <ProtectedRoute>
+                <AuthLayout>
+                    <Outlet />
+                </AuthLayout>
+            </ProtectedRoute>
         );
     },
 });
@@ -113,6 +117,13 @@ const jobSearchRoute = createRoute({
     component: JobSearchPage,
 });
 
+// Emails route
+const emailsRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/emails',
+    component: EmailsPage,
+});
+
 // Auth routes
 const authRoute = createRoute({
     getParentRoute: () => rootRoute,
@@ -159,6 +170,7 @@ const routeTree = rootRoute.addChildren([
         notificationsRoute,
         resumeLibraryRoute,
         jobSearchRoute,
+        emailsRoute,
     ]),
     authRoute.addChildren([
         loginRoute,

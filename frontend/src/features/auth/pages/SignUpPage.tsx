@@ -1,29 +1,37 @@
 import { useState } from 'react';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import { Mail, Lock, Eye, EyeOff, User, Sparkles, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useMutation } from '@tanstack/react-query';
-import { apiClient } from '@/lib/apiClient';
-import type { RegisterRequest, LoginResponse } from '../types';
+import { authApi, type RegisterRequest } from '../api/authApi';
+import { useAuthStore } from '@/stores/authStore';
 
 export default function SignUpPage() {
+    const navigate = useNavigate();
+    const { setAuth } = useAuthStore();
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [formData, setFormData] = useState<RegisterRequest & { confirmPassword: string }>({
-        name: '',
+        fullName: '',
         email: '',
         password: '',
         confirmPassword: '',
     });
 
     const signupMutation = useMutation({
-        mutationFn: (data: RegisterRequest) => apiClient.post<LoginResponse>('/auth/register', data),
-        onSuccess: (response: LoginResponse) => {
-            localStorage.setItem('token', response.token);
-            localStorage.setItem('user', JSON.stringify(response.user));
-            window.location.href = '/app/dashboard';
+        mutationFn: (data: RegisterRequest) => authApi.register(data),
+        onSuccess: (response) => {
+            // Store auth data in Zustand store and localStorage
+            setAuth(response.user, response.accessToken, response.refreshToken);
+            
+            // Redirect to dashboard
+            navigate({ to: '/app/dashboard' });
+        },
+        onError: (error: any) => {
+            console.error('Registration failed:', error);
+            alert(error.message || 'Registration failed. Please try again.');
         },
     });
 
@@ -34,27 +42,16 @@ export default function SignUpPage() {
             return;
         }
         signupMutation.mutate({
-            name: formData.name,
+            fullName: formData.fullName,
             email: formData.email,
             password: formData.password,
         });
     };
 
     const handleSocialSignup = (provider: 'google' | 'github' | 'linkedin' | 'microsoft') => {
-        console.log(`Signing up with ${provider}`);
-        setTimeout(() => {
-            const mockUser = {
-                id: '1',
-                email: `user@${provider}.com`,
-                name: 'Demo User',
-                avatar: `https://ui-avatars.com/api/?name=Demo+User&background=0D8ABC&color=fff`,
-                role: 'user' as const,
-                createdAt: new Date().toISOString(),
-            };
-            localStorage.setItem('user', JSON.stringify(mockUser));
-            localStorage.setItem('token', 'mock-token-' + provider);
-            window.location.href = '/app/dashboard';
-        }, 1000);
+        // TODO: Implement OAuth flow with backend
+        console.log(`Social signup with ${provider} - Not yet implemented`);
+        alert('Social signup will be implemented in a future update');
     };
 
     const passwordStrength = (password: string) => {
@@ -104,9 +101,9 @@ export default function SignUpPage() {
                                 <Input
                                     type="text"
                                     placeholder="Enter your full name"
-                                    value={formData.name}
+                                    value={formData.fullName}
                                     onChange={(e) =>
-                                        setFormData({ ...formData, name: e.target.value })
+                                        setFormData({ ...formData, fullName: e.target.value })
                                     }
                                     className="pl-10"
                                     required

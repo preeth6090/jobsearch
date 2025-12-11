@@ -8,7 +8,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.1</version>
+        <version>3.4.1</version>
         <relativePath/>
     </parent>
 
@@ -24,11 +24,9 @@
         <module>auth-service</module>
         <module>ai-service</module>
         <module>email-service</module>
-        <!-- Future modules (Phase 3+) -->
-        <!-- <module>api-gateway</module> -->
-        <!-- <module>application-service</module> -->
-        <!-- <module>task-service</module> -->
-        <!-- <module>coach-service</module> -->
+        <module>api-gateway</module>
+        <module>application-service</module>
+        <module>coach-service</module>
     </modules>
 
     <properties>

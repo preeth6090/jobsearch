@@ -62,7 +62,7 @@ public class EmailSyncService {
         
         try {
             // Get valid access token
-            String accessToken = gmailOAuthService.getValidAccessToken(account);
+            String accessToken = gmailOAuthService.getValidAccessToken(account.getUserId());
             
             // Create Gmail service
             Gmail gmailService = createGmailService(accessToken);
@@ -220,23 +220,80 @@ public class EmailSyncService {
     }
     
     /**
-     * Extract email body
+     * Extract email body - handles text/plain and text/html
      */
     private String extractBody(MessagePart part) {
         if (part.getBody() != null && part.getBody().getData() != null) {
             byte[] bodyBytes = Base64.getUrlDecoder().decode(part.getBody().getData());
-            return new String(bodyBytes);
+            String body = new String(bodyBytes);
+            
+            // If it's HTML, strip basic tags for plain text
+            if (part.getMimeType() != null && part.getMimeType().contains("text/html")) {
+                body = stripHtmlTags(body);
+            }
+            
+            return body;
         }
         
         if (part.getParts() != null) {
+            // First try to find text/plain
             for (MessagePart subPart : part.getParts()) {
                 if ("text/plain".equals(subPart.getMimeType())) {
-                    return extractBody(subPart);
+                    String textBody = extractBody(subPart);
+                    if (!textBody.isEmpty()) {
+                        return textBody;
+                    }
+                }
+            }
+            
+            // If no text/plain found, try text/html
+            for (MessagePart subPart : part.getParts()) {
+                if ("text/html".equals(subPart.getMimeType())) {
+                    String htmlBody = extractBody(subPart);
+                    if (!htmlBody.isEmpty()) {
+                        return htmlBody;
+                    }
+                }
+            }
+            
+            // Recursively check nested parts (multipart/alternative, etc.)
+            for (MessagePart subPart : part.getParts()) {
+                String body = extractBody(subPart);
+                if (!body.isEmpty()) {
+                    return body;
                 }
             }
         }
         
         return "";
+    }
+    
+    /**
+     * Strip HTML tags for plain text extraction
+     */
+    private String stripHtmlTags(String html) {
+        if (html == null || html.isEmpty()) {
+            return "";
+        }
+        
+        // Remove HTML tags
+        String text = html.replaceAll("<[^>]*>", "");
+        
+        // Decode common HTML entities
+        text = text.replace("&nbsp;", " ")
+                  .replace("&amp;", "&")
+                  .replace("&lt;", "<")
+                  .replace("&gt;", ">")
+                  .replace("&quot;", "\"")
+                  .replace("&#39;", "'")
+                  .replace("<br>", "\n")
+                  .replace("<br/>", "\n")
+                  .replace("<br />", "\n");
+        
+        // Clean up extra whitespace
+        text = text.replaceAll("\\s+", " ").trim();
+        
+        return text;
     }
     
     /**

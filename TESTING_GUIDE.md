@@ -152,7 +152,7 @@ GOOGLE_REDIRECT_URI=http://localhost:8080/api/v1/email/oauth2/callback
 
 # Gemini AI (REPLACE WITH YOUR VALUE)
 GEMINI_API_KEY=YOUR_GEMINI_API_KEY_HERE
-GEMINI_MODEL=gemini-1.5-flash
+GEMINI_MODEL=gemini-2.5-flash
 
 # Encryption Key (Generate a random 32+ character string)
 ENCRYPTION_SECRET_KEY=your_32_character_encryption_key_minimum_length_required_here

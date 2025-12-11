@@ -3,6 +3,7 @@ package com.jobassistant.email.controller;
 import com.jobassistant.common.dto.ApiResponse;
 import com.jobassistant.common.util.SecurityUtil;
 import com.jobassistant.email.dto.EmailAccountDto;
+import com.jobassistant.email.dto.GmailConnectionStatusDto;
 import com.jobassistant.email.dto.OAuthCallbackRequest;
 import com.jobassistant.email.dto.OAuthUrlResponse;
 import com.jobassistant.email.service.EmailAccountService;
@@ -79,17 +80,17 @@ public class EmailAccountController {
      */
     @PostMapping("/oauth2/callback")
     @Operation(summary = "OAuth callback", description = "Handle OAuth authorization callback")
-    public ResponseEntity<ApiResponse<EmailAccountDto>> handleOAuthCallback(
+    public ResponseEntity<ApiResponse<GmailConnectionStatusDto>> handleOAuthCallback(
             @Valid @RequestBody OAuthCallbackRequest request) {
         log.info("POST /api/v1/email/accounts/oauth2/callback - Handle OAuth callback");
         
         Long userId = SecurityUtil.getCurrentUserId();
-        EmailAccountDto account = gmailOAuthService.handleOAuthCallback(
+        GmailConnectionStatusDto status = gmailOAuthService.handleOAuthCallback(
                 userId, request.getCode(), request.getState());
         
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(account, "Email account connected successfully"));
+                .body(ApiResponse.success(status, "Email account connected successfully"));
     }
     
     /**

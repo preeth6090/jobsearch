@@ -4,6 +4,7 @@ spring:
   jackson:
     serialization:
       write-dates-as-timestamps: false
+    time-zone: Asia/Kolkata
   
   datasource:
     url: jdbc:postgresql://localhost:5432/job_assistant
@@ -17,7 +18,7 @@ spring:
   
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: none
     show-sql: false
     properties:
       hibernate:
@@ -60,29 +61,36 @@ encryption:
 # Google OAuth Configuration
 google:
   oauth:
-    client-id: ${GOOGLE_CLIENT_ID:your_client_id.apps.googleusercontent.com}
-    client-secret: ${GOOGLE_CLIENT_SECRET:your_client_secret}
-    redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:8080/api/v1/email/oauth2/callback}
-    scopes:
-      - https://www.googleapis.com/auth/gmail.readonly
-      - https://www.googleapis.com/auth/gmail.modify
+    client-id: ${GOOGLE_CLIENT_ID:YOUR_GOOGLE_CLIENT_ID}
+    client-secret: ${GOOGLE_CLIENT_SECRET:YOUR_GOOGLE_CLIENT_SECRET}
+    redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:8082/api/v1/email/oauth2/callback}
+    scopes: ${GOOGLE_OAUTH_SCOPE:https://www.googleapis.com/auth/gmail.readonly,https://www.googleapis.com/auth/gmail.modify}
   
   gmail:
     api:
       application-name: Job Search AI Assistant
 
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:changeme_jwt_secret_key_minimum_256_bits_required_for_hs256_algorithm}
+
 # Email Sync Configuration
 email:
   sync:
-    frequency-minutes: 30
+    frequency-minutes: 5
     batch-size: 100
-    max-retries: 3
     initial-sync-days: 30
+    max-retries: 3
 
 # AI Service Configuration
 ai:
   service:
     url: http://localhost:8086
+
+# Application Service Configuration
+application:
+  service:
+    url: http://localhost:8083
 
 # Logging
 logging:
@@ -141,10 +149,18 @@ google:
     client-id: ${GOOGLE_CLIENT_ID}
     client-secret: ${GOOGLE_CLIENT_SECRET}
     redirect-uri: ${GOOGLE_REDIRECT_URI}
-    google-oauth-scope: ${GOOGLE_OAUTH_SCOPE}
+    scopes: ${GOOGLE_OAUTH_SCOPE}
+  
+  gmail:
+    api:
+      application-name: Job Search AI Assistant
 
   service:
     url: ${AI_SERVICE_URL:http://ai-service:8086}
+
+application:
+  service:
+    url: ${APPLICATION_SERVICE_URL:http://application-service:8083}
 
 jwt:
   secret: ${JWT_SECRET}

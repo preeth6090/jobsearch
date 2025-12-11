@@ -262,7 +262,7 @@ CREATE TABLE user_settings (
     notification_enabled BOOLEAN DEFAULT TRUE,
     daily_summary_time TIME DEFAULT '08:00:00',
     timezone VARCHAR(50) DEFAULT 'UTC',
-    ai_model_preference VARCHAR(50) DEFAULT 'gemini-1.5-flash',
+    ai_model_preference VARCHAR(50) DEFAULT 'gemini-2.5-flash',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

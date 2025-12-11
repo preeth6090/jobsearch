@@ -205,7 +205,7 @@ AI-Powered Job Search Assistant - Microservices Architecture
 ## External Integrations
 
 ### Google Gemini API
-**Model:** gemini-1.5-flash (free tier)  
+**Model:** gemini-2.5-flash (latest)  
 **Usage:**
 - Email classification and parsing
 - JD analysis and matching

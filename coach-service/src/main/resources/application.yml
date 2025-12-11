@@ -1,0 +1,68 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: coach-service
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/job_assistant
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+  
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    open-in-view: false
+  
+  flyway:
+    enabled: false
+  
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# AI Service Configuration
+ai-service:
+  base-url: http://localhost:8086
+  endpoints:
+    parse-resume: /ai/parse-resume
+    generate-questions: /ai/generate-questions
+    evaluate-answer: /ai/evaluate-answer
+    analyze-skills: /ai/analyze-skills
+
+# File Storage Configuration
+file-storage:
+  upload-dir: ./uploads/resumes
+  allowed-extensions: pdf,doc,docx
+  max-file-size: 10485760  # 10MB in bytes
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.jobassistant.coach: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE

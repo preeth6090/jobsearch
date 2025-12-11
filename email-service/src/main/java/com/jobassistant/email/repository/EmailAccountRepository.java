@@ -24,6 +24,11 @@ public interface EmailAccountRepository extends JpaRepository<EmailAccount, Long
     List<EmailAccount> findByUserIdAndIsActive(Long userId, Boolean isActive);
     
     /**
+     * Find email account by user and provider
+     */
+    List<EmailAccount> findByUserIdAndProvider(Long userId, String provider);
+    
+    /**
      * Find all active email accounts (for scheduled sync)
      */
     List<EmailAccount> findByIsActive(Boolean isActive);

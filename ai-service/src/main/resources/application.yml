@@ -18,10 +18,83 @@ gemini:
   api:
     key: ${GEMINI_API_KEY:your_gemini_api_key}
     url: https://generativelanguage.googleapis.com/v1beta/models
-    model: ${GEMINI_MODEL:gemini-1.5-flash}
+    model: ${GEMINI_MODEL:gemini-2.5-flash}
   cache:
     enabled: true
     ttl-minutes: 60
+
+# GROQ AI Configuration
+groq:
+  api:
+    key: ${GROQ_API_KEY:your_groq_api_key_here}
+    url: ${GROQ_API_URL:https://api.groq.com/openai/v1}
+    default-model: ${GROQ_MODEL:llama-3.1-8b-instant}
+    connect-timeout: 10000
+    read-timeout: 30000
+    max-retry-attempts: 3
+    retry-backoff-ms: 1000
+    default-temperature: 0.7
+    default-max-tokens: 1024
+    enable-request-logging: false
+  
+  # Multi-Model Support Configuration (Updated Dec 2025)
+  # Production models from https://console.groq.com/docs/models
+  # DEPRECATED: llama3-8b-8192, llama3-70b-8192, mixtral-8x7b-32768, gemma-7b-it
+  models:
+    # Model whitelist with metadata
+    whitelist:
+      - id: llama-3.1-8b-instant
+        display-name: Meta Llama 3.1 8B
+        description: Fast responses with excellent quality (default)
+        max-context-tokens: 131072
+        max-output-tokens: 131072
+        cost-per-million-input: 0.05
+        cost-per-million-output: 0.08
+        avg-latency-ms: 500
+        supports-streaming: true
+        required-tier: FREE
+        enabled: true
+        category: FAST
+        daily-quota-limit: 14400
+        hourly-quota-limit: 1800
+      
+      - id: llama-3.3-70b-versatile
+        display-name: Meta Llama 3.3 70B
+        description: Balanced quality and performance for complex tasks
+        max-context-tokens: 131072
+        max-output-tokens: 32768
+        cost-per-million-input: 0.59
+        cost-per-million-output: 0.79
+        avg-latency-ms: 1500
+        supports-streaming: true
+        required-tier: FREE
+        enabled: true
+        category: BALANCED
+        daily-quota-limit: 1000
+        hourly-quota-limit: 30
+  
+  # Input guardrails
+  guardrails:
+    max-single-message-chars: 50000
+    max-total-conversation-chars: 100000
+  
+  # Metrics configuration
+  metrics:
+    enabled: true
+    # Metrics are exported via Micrometer (accessible at /actuator/metrics)
+
+# Actuator endpoints for metrics
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    export:
+      simple:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
 
 # JWT Configuration (for common module dependency)
 jwt:

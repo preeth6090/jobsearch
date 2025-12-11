@@ -88,6 +88,7 @@ services:
       dockerfile: Dockerfile
     container_name: job-assistant-auth-service
     environment:
+      TZ: Asia/Kolkata
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
@@ -116,12 +117,14 @@ services:
       dockerfile: Dockerfile
     container_name: job-assistant-ai-service
     environment:
+      TZ: Asia/Kolkata
       SPRING_PROFILES_ACTIVE: docker
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: ${REDIS_PORT}
       SPRING_REDIS_PASSWORD: ${REDIS_PASSWORD}
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       GEMINI_MODEL: ${GEMINI_MODEL}
+      GROQ_API_KEY: ${GROQ_API_KEY}
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS}
       JWT_REFRESH_EXPIRATION_MS: ${JWT_REFRESH_EXPIRATION_MS}
@@ -139,6 +142,7 @@ services:
       dockerfile: Dockerfile
     container_name: job-assistant-email-service
     environment:
+      TZ: Asia/Kolkata
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
@@ -153,6 +157,7 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI}
+      GOOGLE_OAUTH_SCOPE: ${GOOGLE_OAUTH_SCOPE}
       AI_SERVICE_URL: http://ai-service:8086
       EMAIL_SYNC_FREQUENCY_MINUTES: ${EMAIL_SYNC_FREQUENCY_MINUTES}
       ENCRYPTION_SECRET_KEY: ${ENCRYPTION_SECRET_KEY}
@@ -170,6 +175,82 @@ services:
     volumes:
       - ./db/migrations:/flyway/sql:ro
 
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: job-assistant-api-gateway
+    environment:
+      TZ: Asia/Kolkata
+      SPRING_PROFILES_ACTIVE: docker
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS}
+      JWT_REFRESH_EXPIRATION_MS: ${JWT_REFRESH_EXPIRATION_MS}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: ${REDIS_PORT}
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
+    ports:
+      - "${API_GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      - auth-service
+      - email-service
+      - ai-service
+      - application-service
+      - redis
+    networks:
+      - job-assistant-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+  application-service:
+    build:
+      context: ./application-service
+      dockerfile: Dockerfile
+    container_name: job-assistant-application-service
+    environment:
+      TZ: Asia/Kolkata
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${APPLICATION_SERVICE_PORT:-8083}:8083"
+    depends_on:
+      - postgres
+    networks:
+      - job-assistant-network
+    restart: unless-stopped
+    volumes:
+      - ./db/migrations:/flyway/sql:ro
+
+  coach-service:
+    build:
+      context: ./coach-service
+      dockerfile: Dockerfile
+    container_name: job-assistant-coach-service
+    environment:
+      TZ: Asia/Kolkata
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      AI_SERVICE_BASE_URL: http://ai-service:8086
+    ports:
+      - "${COACH_SERVICE_PORT:-8085}:8085"
+    depends_on:
+      - postgres
+      - ai-service
+    networks:
+      - job-assistant-network
+    restart: unless-stopped
+    volumes:
+      - resume_uploads:/app/uploads/resumes
+      - ./db/migrations:/flyway/sql:ro
+
 # networks and volumes
 networks:
   job-assistant-network:
@@ -179,3 +260,4 @@ volumes:
   postgres_data:
   redis_data:
   rabbitmq_data:
+  resume_uploads:

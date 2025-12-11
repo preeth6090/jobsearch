@@ -2,6 +2,7 @@ package com.jobassistant.email.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jobassistant.email.client.ApplicationServiceClient;
 import com.jobassistant.email.entity.Email;
 import com.jobassistant.email.repository.EmailRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,11 +26,9 @@ import java.util.Map;
 public class EmailClassificationService {
     
     private final EmailRepository emailRepository;
-    private final WebClient.Builder webClientBuilder;
+    private final AIServiceClient aiServiceClient;
     private final ObjectMapper objectMapper;
-    
-    @Value("${ai.service.url}")
-    private String aiServiceUrl;
+    private final ApplicationServiceClient applicationServiceClient;
     
     /**
      * Classify email using AI Service (async)
@@ -37,23 +36,55 @@ public class EmailClassificationService {
     @Async
     @Transactional
     public void classifyEmail(Email email) {
-        log.info("Classifying email: {}", email.getMessageId());
+        log.info("Classifying email: {} - Subject: {}", email.getMessageId(), email.getSubject());
         
         try {
-            // Call AI Service for classification
-            boolean isJobRelated = classifyJobRelated(email.getSubject(), email.getBody());
+            // Skip if body is empty
+            if (email.getBody() == null || email.getBody().trim().isEmpty()) {
+                log.warn("Skipping classification for email with empty body: {}", email.getMessageId());
+                email.setIsProcessed(true);
+                email.setProcessedAt(LocalDateTime.now());
+                emailRepository.save(email);
+                return;
+            }
+            
+            // Call AI Service for classification using AIServiceClient
+            boolean isJobRelated = aiServiceClient.classifyEmail(email.getSubject(), email.getBody());
             
             email.setIsJobRelated(isJobRelated);
             
             if (isJobRelated) {
-                // Categorize email
-                String category = categorizeEmail(email.getSubject(), email.getBody());
+                // Categorize email using AIServiceClient
+                String category = aiServiceClient.categorizeEmail(email.getSubject(), email.getBody());
                 email.setCategory(category);
-                email.setClassificationConfidence(0.85); // Placeholder
+                email.setClassificationConfidence(0.85);
                 
-                // Extract structured data
-                Map<String, Object> extractedData = extractEmailData(email.getSubject(), email.getBody());
-                email.setExtractedData(convertToJson(extractedData));
+                // Extract insights using AIServiceClient
+                Map<String, Object> insights = aiServiceClient.extractInsights(
+                        email.getSubject(), 
+                        email.getBody(), 
+                        category
+                );
+                
+                // Store insights as extracted data
+                insights.put("category", category);
+                email.setExtractedData(convertToJson(insights));
+                
+                // Auto-create application for job-related emails
+                try {
+                    Long applicationId = applicationServiceClient.createApplication(
+                            email.getUserId(), 
+                            insights
+                    );
+                    if (applicationId != null) {
+                        log.info("Auto-created application {} from email {}", 
+                                applicationId, email.getMessageId());
+                    }
+                } catch (Exception e) {
+                    log.error("Error auto-creating application from email {}", 
+                            email.getMessageId(), e);
+                    // Don't fail email classification if auto-creation fails
+                }
             }
             
             email.setIsProcessed(true);
@@ -66,95 +97,6 @@ public class EmailClassificationService {
             
         } catch (Exception e) {
             log.error("Error classifying email: {}", email.getMessageId(), e);
-        }
-    }
-    
-    /**
-     * Check if email is job-related
-     */
-    private boolean classifyJobRelated(String subject, String body) {
-        try {
-            WebClient webClient = webClientBuilder
-                    .baseUrl(aiServiceUrl)
-                    .build();
-            
-            Map<String, String> request = Map.of(
-                    "subject", subject != null ? subject : "",
-                    "body", body != null ? body.substring(0, Math.min(body.length(), 1000)) : ""
-            );
-            
-            // Call AI Service endpoint (placeholder - actual endpoint to be implemented)
-            Boolean result = webClient.post()
-                    .uri("/ai/email/classify")
-                    .bodyValue(request)
-                    .retrieve()
-                    .bodyToMono(Boolean.class)
-                    .block();
-            
-            return result != null && result;
-            
-        } catch (Exception e) {
-            log.warn("Error calling AI service for classification, defaulting to false", e);
-            return false;
-        }
-    }
-    
-    /**
-     * Categorize job-related email
-     */
-    private String categorizeEmail(String subject, String body) {
-        try {
-            WebClient webClient = webClientBuilder
-                    .baseUrl(aiServiceUrl)
-                    .build();
-            
-            Map<String, String> request = Map.of(
-                    "subject", subject != null ? subject : "",
-                    "body", body != null ? body.substring(0, Math.min(body.length(), 1000)) : ""
-            );
-            
-            String category = webClient.post()
-                    .uri("/ai/email/categorize")
-                    .bodyValue(request)
-                    .retrieve()
-                    .bodyToMono(String.class)
-                    .block();
-            
-            return category != null ? category : "OTHER";
-            
-        } catch (Exception e) {
-            log.warn("Error calling AI service for categorization", e);
-            return "OTHER";
-        }
-    }
-    
-    /**
-     * Extract structured data from email
-     */
-    @SuppressWarnings("unchecked")
-    private Map<String, Object> extractEmailData(String subject, String body) {
-        try {
-            WebClient webClient = webClientBuilder
-                    .baseUrl(aiServiceUrl)
-                    .build();
-            
-            Map<String, String> request = Map.of(
-                    "subject", subject != null ? subject : "",
-                    "body", body != null ? body.substring(0, Math.min(body.length(), 2000)) : ""
-            );
-            
-            Map<String, Object> data = webClient.post()
-                    .uri("/ai/email/extract")
-                    .bodyValue(request)
-                    .retrieve()
-                    .bodyToMono(Map.class)
-                    .block();
-            
-            return data != null ? data : Map.of();
-            
-        } catch (Exception e) {
-            log.warn("Error calling AI service for data extraction", e);
-            return Map.of();
         }
     }
     

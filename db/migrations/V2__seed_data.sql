@@ -21,7 +21,7 @@ VALUES (
     TRUE,
     '08:00:00',
     'Asia/Kolkata',
-    'gemini-1.5-flash'
+    'gemini-2.5-flash'
 );
 
 -- Insert sample companies (associate with test user)

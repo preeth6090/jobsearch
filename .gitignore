@@ -26,6 +26,7 @@ mvnw.cmd
 .env
 .env.local
 .env.production
+.test-credentials
 
 # Sensitive documentation
 documentation/04_credentials.md

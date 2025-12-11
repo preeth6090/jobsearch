@@ -1,14 +1,17 @@
 import { useState } from 'react';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import { Mail, Lock, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useMutation } from '@tanstack/react-query';
-import { apiClient } from '@/lib/apiClient';
-import type { LoginRequest, LoginResponse } from '../types';
+import { authApi } from '../api/authApi';
+import { useAuthStore } from '@/stores/authStore';
+import type { LoginRequest } from '../api/authApi';
 
 export default function LoginPage() {
+    const navigate = useNavigate();
+    const { setAuth } = useAuthStore();
     const [showPassword, setShowPassword] = useState(false);
     const [formData, setFormData] = useState<LoginRequest>({
         email: '',
@@ -17,12 +20,17 @@ export default function LoginPage() {
     const [rememberMe, setRememberMe] = useState(false);
 
     const loginMutation = useMutation({
-        mutationFn: (data: LoginRequest) => apiClient.post<LoginResponse>('/auth/login', data),
-        onSuccess: (response: LoginResponse) => {
-            // Store token and user data
-            localStorage.setItem('token', response.token);
-            localStorage.setItem('user', JSON.stringify(response.user));
-            window.location.href = '/app/dashboard';
+        mutationFn: (data: LoginRequest) => authApi.login(data),
+        onSuccess: (response) => {
+            // Store auth data in Zustand store and localStorage
+            setAuth(response.user, response.accessToken, response.refreshToken);
+            
+            // Redirect to dashboard
+            navigate({ to: '/app/dashboard' });
+        },
+        onError: (error: any) => {
+            console.error('Login failed:', error);
+            alert(error.message || 'Login failed. Please try again.');
         },
     });
 
@@ -32,22 +40,9 @@ export default function LoginPage() {
     };
 
     const handleSocialLogin = (provider: 'google' | 'github' | 'linkedin' | 'microsoft') => {
-        // In production, this would redirect to OAuth provider
-        console.log(`Logging in with ${provider}`);
-        // For demo, simulate successful login
-        setTimeout(() => {
-            const mockUser = {
-                id: '1',
-                email: `user@${provider}.com`,
-                name: 'Demo User',
-                avatar: `https://ui-avatars.com/api/?name=Demo+User&background=0D8ABC&color=fff`,
-                role: 'user' as const,
-                createdAt: new Date().toISOString(),
-            };
-            localStorage.setItem('user', JSON.stringify(mockUser));
-            localStorage.setItem('token', 'mock-token-' + provider);
-            window.location.href = '/app/dashboard';
-        }, 1000);
+        // TODO: Implement OAuth flow with backend
+        console.log(`Social login with ${provider} - Not yet implemented`);
+        alert('Social login will be implemented in a future update');
     };
 
     return (

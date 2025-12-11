@@ -1,24 +1,39 @@
 {
     "info": {
-        "_postman_id": "job-search-ai-assistant-api",
-        "name": "Job Search AI Assistant - API Collection",
-        "description": "Complete API collection for testing Phase 1 (Authentication) and Phase 2 (Email Integration with AI) features",
+        "_postman_id": "job-search-ai-assistant-api-v2",
+        "name": "Job Search AI Assistant - Complete API Collection",
+        "description": "Complete API collection for all services: Authentication, Email, AI, Application, Tasks, Interviews, Coach",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:8080",
+            "type": "string"
+        },
         {
             "key": "base_url_auth",
             "value": "http://localhost:8081",
             "type": "string"
         },
         {
-            "key": "base_url_ai",
-            "value": "http://localhost:8086",
+            "key": "base_url_email",
+            "value": "http://localhost:8082",
             "type": "string"
         },
         {
-            "key": "base_url_email",
-            "value": "http://localhost:8082",
+            "key": "base_url_application",
+            "value": "http://localhost:8083",
+            "type": "string"
+        },
+        {
+            "key": "base_url_coach",
+            "value": "http://localhost:8085",
+            "type": "string"
+        },
+        {
+            "key": "base_url_ai",
+            "value": "http://localhost:8086",
             "type": "string"
         },
         {
@@ -35,14 +50,34 @@
             "key": "user_id",
             "value": "",
             "type": "string"
+        },
+        {
+            "key": "email_id",
+            "value": "119",
+            "type": "string"
+        },
+        {
+            "key": "account_id",
+            "value": "8",
+            "type": "string"
         }
     ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{access_token}}",
+                "type": "string"
+            }
+        ]
+    },
     "item": [
         {
-            "name": "Phase 1 - Authentication Service",
+            "name": "1. Authentication Service",
             "item": [
                 {
-                    "name": "Register New User",
+                    "name": "Login",
                     "event": [
                         {
                             "listen": "test",
@@ -63,6 +98,9 @@
                         }
                     ],
                     "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
                         "method": "POST",
                         "header": [
                             {
@@ -72,70 +110,13 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"Test@1234\",\n  \"fullName\": \"Test User\",\n  \"phone\": \"+919876543210\",\n  \"currentRole\": \"Software Engineer\",\n  \"yearsOfExperience\": 5,\n  \"preferredLocations\": \"Bangalore, Hyderabad\",\n  \"expectedCtc\": 2500000\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url_auth}}/api/v1/auth/register",
-                            "host": [
-                                "{{base_url_auth}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "auth",
-                                "register"
-                            ]
-                        },
-                        "description": "Register a new user account"
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Login",
-                    "event": [
-                        {
-                            "listen": "test",
-                            "script": {
-                                "exec": [
-                                    "if (pm.response.code === 200) {",
-                                    "    var jsonData = pm.response.json();",
-                                    "    if (jsonData.data && jsonData.data.accessToken) {",
-                                    "        pm.collectionVariables.set('access_token', jsonData.data.accessToken);",
-                                    "        pm.collectionVariables.set('refresh_token', jsonData.data.refreshToken);",
-                                    "        pm.collectionVariables.set('user_id', jsonData.data.user.id);",
-                                    "        console.log('Login successful, tokens saved');",
-                                    "    }",
-                                    "}"
-                                ],
-                                "type": "text/javascript"
-                            }
-                        }
-                    ],
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"Test@1234\"\n}"
+                            "raw": "{\n  \"email\": \"shalinivashist0195@gmail.com\",\n  \"password\": \"Password@123\"\n}"
                         },
                         "url": {
                             "raw": "{{base_url_auth}}/api/v1/auth/login",
-                            "host": [
-                                "{{base_url_auth}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "auth",
-                                "login"
-                            ]
-                        },
-                        "description": "Login with email and password"
+                            "host": ["{{base_url_auth}}"],
+                            "path": ["api", "v1", "auth", "login"]
+                        }
                     },
                     "response": []
                 },
@@ -151,401 +132,70 @@
                         ],
                         "url": {
                             "raw": "{{base_url_auth}}/api/v1/auth/profile",
-                            "host": [
-                                "{{base_url_auth}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "auth",
-                                "profile"
-                            ]
-                        },
-                        "description": "Get current user profile (requires authentication)"
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Update Profile",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{access_token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"fullName\": \"Test User Updated\",\n  \"phone\": \"+919876543211\",\n  \"currentRole\": \"Senior Software Engineer\",\n  \"yearsOfExperience\": 6,\n  \"preferredLocations\": \"Bangalore, Mumbai, Pune\",\n  \"expectedCtc\": 3000000\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url_auth}}/api/v1/auth/profile",
-                            "host": [
-                                "{{base_url_auth}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "auth",
-                                "profile"
-                            ]
-                        },
-                        "description": "Update user profile (requires authentication)"
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Refresh Token",
-                    "event": [
-                        {
-                            "listen": "test",
-                            "script": {
-                                "exec": [
-                                    "if (pm.response.code === 200) {",
-                                    "    var jsonData = pm.response.json();",
-                                    "    if (jsonData.data && jsonData.data.accessToken) {",
-                                    "        pm.collectionVariables.set('access_token', jsonData.data.accessToken);",
-                                    "        console.log('Access token refreshed');",
-                                    "    }",
-                                    "}"
-                                ],
-                                "type": "text/javascript"
-                            }
+                            "host": ["{{base_url_auth}}"],
+                            "path": ["api", "v1", "auth", "profile"]
                         }
-                    ],
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url_auth}}/api/v1/auth/refresh",
-                            "host": [
-                                "{{base_url_auth}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "auth",
-                                "refresh"
-                            ]
-                        },
-                        "description": "Refresh access token using refresh token"
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Logout",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{access_token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{base_url_auth}}/api/v1/auth/logout",
-                            "host": [
-                                "{{base_url_auth}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "auth",
-                                "logout"
-                            ]
-                        },
-                        "description": "Logout current user (requires authentication)"
                     },
                     "response": []
                 }
-            ],
-            "description": "Authentication and user management endpoints"
+            ]
         },
         {
-            "name": "Phase 2 - AI Service",
+            "name": "2. Email Service",
             "item": [
                 {
-                    "name": "Classify Email (Job Related)",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"subject\": \"Job Opportunity at Google\",\n  \"body\": \"Hi, We have an exciting opportunity for a Senior Software Engineer position at Google. The role involves working on distributed systems and requires 5+ years of experience. Please let us know if you're interested.\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url_ai}}/api/v1/ai/email/classify",
-                            "host": [
-                                "{{base_url_ai}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "ai",
-                                "email",
-                                "classify"
-                            ]
-                        },
-                        "description": "Classify if an email is job-related using AI"
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Categorize Job Email",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"subject\": \"Interview Invitation - Software Engineer Role\",\n  \"body\": \"Dear Candidate, We are pleased to invite you for an interview for the Software Engineer position. The interview is scheduled for December 15th at 10:00 AM. Please confirm your availability.\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url_ai}}/api/v1/ai/email/categorize",
-                            "host": [
-                                "{{base_url_ai}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "ai",
-                                "email",
-                                "categorize"
-                            ]
-                        },
-                        "description": "Categorize job-related email (JD, INTERVIEW, OFFER, etc.)"
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Extract Email Data",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"subject\": \"Job Offer - Senior Software Engineer at Microsoft\",\n  \"body\": \"Dear Candidate, We are delighted to offer you the position of Senior Software Engineer at Microsoft Bangalore. The annual CTC is 35 LPA. Your joining date is January 15, 2026. Please respond by December 20th. Contact: recruiter@microsoft.com\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url_ai}}/api/v1/ai/email/extract",
-                            "host": [
-                                "{{base_url_ai}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "ai",
-                                "email",
-                                "extract"
-                            ]
-                        },
-                        "description": "Extract structured data from job email (company, role, CTC, etc.)"
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Generate Email Reply",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"subject\": \"Interview Invitation\",\n  \"body\": \"We would like to invite you for an interview on December 15th at 10 AM.\",\n  \"category\": \"INTERVIEW\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url_ai}}/api/v1/ai/email/generate-reply",
-                            "host": [
-                                "{{base_url_ai}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "ai",
-                                "email",
-                                "generate-reply"
-                            ]
-                        },
-                        "description": "Generate AI-drafted reply for job email"
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Generate Resume Summary",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"resumeText\": \"John Doe\\nSoftware Engineer\\n5 years of experience in Java, Spring Boot, Microservices\\nWorked at Google, Amazon\\nB.Tech in Computer Science\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url_ai}}/api/v1/ai/resume/summary",
-                            "host": [
-                                "{{base_url_ai}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "ai",
-                                "resume",
-                                "summary"
-                            ]
-                        },
-                        "description": "Generate AI summary of resume"
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Analyze Job Description",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"jobDescription\": \"We are looking for a Senior Software Engineer with 5+ years of experience in Java, Spring Boot, Microservices, AWS, Docker, Kubernetes. Strong problem-solving skills required.\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url_ai}}/api/v1/ai/job/analyze",
-                            "host": [
-                                "{{base_url_ai}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "ai",
-                                "job",
-                                "analyze"
-                            ]
-                        },
-                        "description": "Analyze job description and extract key requirements"
-                    },
-                    "response": []
-                }
-            ],
-            "description": "AI-powered email processing and analysis endpoints"
-        },
-        {
-            "name": "Phase 2 - Email Service",
-            "item": [
-                {
-                    "name": "Initiate Gmail OAuth",
+                    "name": "Gmail OAuth Status",
                     "request": {
                         "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{access_token}}"
-                            }
-                        ],
+                        "header": [],
                         "url": {
-                            "raw": "{{base_url_email}}/api/v1/email/oauth2/authorize",
-                            "host": [
-                                "{{base_url_email}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "email",
-                                "oauth2",
-                                "authorize"
-                            ]
-                        },
-                        "description": "Get Gmail OAuth authorization URL (copy URL and open in browser)"
+                            "raw": "{{base_url_email}}/api/v1/email/oauth2/status",
+                            "host": ["{{base_url_email}}"],
+                            "path": ["api", "v1", "email", "oauth2", "status"]
+                        }
                     },
                     "response": []
                 },
                 {
-                    "name": "Get Connected Email Accounts",
+                    "name": "Get Email Accounts",
                     "request": {
                         "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{access_token}}"
-                            }
-                        ],
+                        "header": [],
                         "url": {
                             "raw": "{{base_url_email}}/api/v1/email/accounts",
-                            "host": [
-                                "{{base_url_email}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "email",
-                                "accounts"
-                            ]
-                        },
-                        "description": "Get list of connected email accounts"
+                            "host": ["{{base_url_email}}"],
+                            "path": ["api", "v1", "email", "accounts"]
+                        }
                     },
                     "response": []
                 },
                 {
-                    "name": "Sync Emails",
+                    "name": "Sync Email Account",
                     "request": {
                         "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{access_token}}"
-                            }
-                        ],
+                        "header": [],
                         "url": {
-                            "raw": "{{base_url_email}}/api/v1/email/sync",
-                            "host": [
-                                "{{base_url_email}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "email",
-                                "sync"
+                            "raw": "{{base_url_email}}/api/v1/email/accounts/{{account_id}}/sync",
+                            "host": ["{{base_url_email}}"],
+                            "path": ["api", "v1", "email", "accounts", "{{account_id}}", "sync"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get All Emails",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url_email}}/api/v1/email?page=0&size=50",
+                            "host": ["{{base_url_email}}"],
+                            "path": ["api", "v1", "email"],
+                            "query": [
+                                {"key": "page", "value": "0"},
+                                {"key": "size", "value": "50"}
                             ]
-                        },
-                        "description": "Trigger email synchronization for all connected accounts"
+                        }
                     },
                     "response": []
                 },
@@ -553,35 +203,64 @@
                     "name": "Get Job-Related Emails",
                     "request": {
                         "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{access_token}}"
-                            }
-                        ],
+                        "header": [],
                         "url": {
-                            "raw": "{{base_url_email}}/api/v1/email/job-emails?page=0&size=20",
-                            "host": [
-                                "{{base_url_email}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "email",
-                                "job-emails"
-                            ],
-                            "query": [
-                                {
-                                    "key": "page",
-                                    "value": "0"
-                                },
-                                {
-                                    "key": "size",
-                                    "value": "20"
-                                }
-                            ]
-                        },
-                        "description": "Get paginated list of job-related emails"
+                            "raw": "{{base_url_email}}/api/v1/email/job-related",
+                            "host": ["{{base_url_email}}"],
+                            "path": ["api", "v1", "email", "job-related"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Email by ID",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url_email}}/api/v1/email/{{email_id}}",
+                            "host": ["{{base_url_email}}"],
+                            "path": ["api", "v1", "email", "{{email_id}}"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Classify Email",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url_email}}/api/v1/email/{{email_id}}/classify",
+                            "host": ["{{base_url_email}}"],
+                            "path": ["api", "v1", "email", "{{email_id}}", "classify"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Categorize Email",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url_email}}/api/v1/email/{{email_id}}/categorize",
+                            "host": ["{{base_url_email}}"],
+                            "path": ["api", "v1", "email", "{{email_id}}", "categorize"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Generate Reply",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url_email}}/api/v1/email/{{email_id}}/generate-reply",
+                            "host": ["{{base_url_email}}"],
+                            "path": ["api", "v1", "email", "{{email_id}}", "generate-reply"]
+                        }
                     },
                     "response": []
                 },
@@ -589,131 +268,734 @@
                     "name": "Get Emails by Category",
                     "request": {
                         "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{access_token}}"
-                            }
-                        ],
+                        "header": [],
                         "url": {
-                            "raw": "{{base_url_email}}/api/v1/email/category/INTERVIEW?page=0&size=10",
-                            "host": [
-                                "{{base_url_email}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "email",
-                                "category",
-                                "INTERVIEW"
-                            ],
-                            "query": [
-                                {
-                                    "key": "page",
-                                    "value": "0"
-                                },
-                                {
-                                    "key": "size",
-                                    "value": "10"
-                                }
-                            ]
-                        },
-                        "description": "Get emails by category (JD, INTERVIEW, OFFER, REJECTION, etc.)"
+                            "raw": "{{base_url_email}}/api/v1/email/categories/INTERVIEW",
+                            "host": ["{{base_url_email}}"],
+                            "path": ["api", "v1", "email", "categories", "INTERVIEW"]
+                        }
                     },
                     "response": []
                 },
                 {
-                    "name": "Disconnect Email Account",
+                    "name": "Trigger Global Sync",
                     "request": {
-                        "method": "DELETE",
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url_email}}/api/v1/email/sync",
+                            "host": ["{{base_url_email}}"],
+                            "path": ["api", "v1", "email", "sync"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Email Insights (Gemini)",
+                    "request": {
+                        "method": "POST",
                         "header": [
                             {
-                                "key": "Authorization",
-                                "value": "Bearer {{access_token}}"
+                                "key": "Content-Type",
+                                "value": "application/json"
                             }
                         ],
-                        "url": {
-                            "raw": "{{base_url_email}}/api/v1/email/accounts/1",
-                            "host": [
-                                "{{base_url_email}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "email",
-                                "accounts",
-                                "1"
-                            ]
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"subject\": \"Interview Confirmation\",\n  \"body\": \"Your interview is scheduled for tomorrow at 10 AM.\"\n}"
                         },
-                        "description": "Disconnect an email account (replace 1 with actual account ID)"
+                        "url": {
+                            "raw": "{{base_url_email}}/api/v1/email/insights",
+                            "host": ["{{base_url_email}}"],
+                            "path": ["api", "v1", "email", "insights"]
+                        }
                     },
                     "response": []
                 }
-            ],
-            "description": "Email integration and management endpoints"
+            ]
         },
         {
-            "name": "Health Checks",
+            "name": "3. Application Service",
+            "item": [
+                {
+                    "name": "Companies",
+                    "item": [
+                        {
+                            "name": "Get All Companies",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url_application}}/api/v1/companies?page=0&size=20",
+                                    "host": ["{{base_url_application}}"],
+                                    "path": ["api", "v1", "companies"],
+                                    "query": [
+                                        {"key": "page", "value": "0"},
+                                        {"key": "size", "value": "20"}
+                                    ]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Create Company",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"name\": \"Tech Corp\",\n  \"website\": \"https://techcorp.com\",\n  \"location\": \"Bangalore\",\n  \"industry\": \"Technology\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url_application}}/api/v1/companies",
+                                    "host": ["{{base_url_application}}"],
+                                    "path": ["api", "v1", "companies"]
+                                }
+                            },
+                            "response": []
+                        }
+                    ]
+                },
+                {
+                    "name": "Jobs",
+                    "item": [
+                        {
+                            "name": "Get All Jobs",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url_application}}/api/v1/jobs",
+                                    "host": ["{{base_url_application}}"],
+                                    "path": ["api", "v1", "jobs"]
+                                }
+                            },
+                            "response": []
+                        }
+                    ]
+                },
+                {
+                    "name": "Applications",
+                    "item": [
+                        {
+                            "name": "Get All Applications",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url_application}}/api/v1/applications",
+                                    "host": ["{{base_url_application}}"],
+                                    "path": ["api", "v1", "applications"]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Application Statistics",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url_application}}/api/v1/applications/statistics",
+                                    "host": ["{{base_url_application}}"],
+                                    "path": ["api", "v1", "applications", "statistics"]
+                                }
+                            },
+                            "response": []
+                        }
+                    ]
+                },
+                {
+                    "name": "Tasks",
+                    "item": [
+                        {
+                            "name": "Get All Tasks",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url_application}}/api/v1/tasks",
+                                    "host": ["{{base_url_application}}"],
+                                    "path": ["api", "v1", "tasks"]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Task Statistics",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url_application}}/api/v1/tasks/statistics",
+                                    "host": ["{{base_url_application}}"],
+                                    "path": ["api", "v1", "tasks", "statistics"]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Overdue Tasks",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url_application}}/api/v1/tasks/overdue",
+                                    "host": ["{{base_url_application}}"],
+                                    "path": ["api", "v1", "tasks", "overdue"]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Tasks Due Today",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url_application}}/api/v1/tasks/due-today",
+                                    "host": ["{{base_url_application}}"],
+                                    "path": ["api", "v1", "tasks", "due-today"]
+                                }
+                            },
+                            "response": []
+                        }
+                    ]
+                },
+                {
+                    "name": "Interviews",
+                    "item": [
+                        {
+                            "name": "Get All Interviews",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url_application}}/api/v1/interviews",
+                                    "host": ["{{base_url_application}}"],
+                                    "path": ["api", "v1", "interviews"]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Upcoming Interviews",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url_application}}/api/v1/interviews/upcoming",
+                                    "host": ["{{base_url_application}}"],
+                                    "path": ["api", "v1", "interviews", "upcoming"]
+                                }
+                            },
+                            "response": []
+                        }
+                    ]
+                },
+                {
+                    "name": "Interactions",
+                    "item": [
+                        {
+                            "name": "Get All Interactions",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url_application}}/api/v1/interactions",
+                                    "host": ["{{base_url_application}}"],
+                                    "path": ["api", "v1", "interactions"]
+                                }
+                            },
+                            "response": []
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "4. Coach Service",
+            "item": [
+                {
+                    "name": "Resume Management",
+                    "item": [
+                        {
+                            "name": "Upload Resume",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "formdata",
+                                    "formdata": [
+                                        {
+                                            "key": "file",
+                                            "type": "file",
+                                            "src": []
+                                        }
+                                    ]
+                                },
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/resume/upload",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "resume", "upload"]
+                                },
+                                "description": "Upload a resume file (PDF, DOC, DOCX). Max size: 10MB"
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "List Resumes",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/resume?page=0&size=10",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "resume"],
+                                    "query": [
+                                        {
+                                            "key": "page",
+                                            "value": "0"
+                                        },
+                                        {
+                                            "key": "size",
+                                            "value": "10"
+                                        }
+                                    ]
+                                },
+                                "description": "Get paginated list of user's resumes"
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Resume Details",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/resume/:resumeId",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "resume", ":resumeId"],
+                                    "variable": [
+                                        {
+                                            "key": "resumeId",
+                                            "value": "1"
+                                        }
+                                    ]
+                                },
+                                "description": "Get details of a specific resume"
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Primary Resume",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/resume/primary",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "resume", "primary"]
+                                },
+                                "description": "Get the user's primary resume"
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Set Primary Resume",
+                            "request": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/resume/:resumeId/set-primary",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "resume", ":resumeId", "set-primary"],
+                                    "variable": [
+                                        {
+                                            "key": "resumeId",
+                                            "value": "1"
+                                        }
+                                    ]
+                                },
+                                "description": "Set a resume as primary"
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Delete Resume",
+                            "request": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/resume/:resumeId",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "resume", ":resumeId"],
+                                    "variable": [
+                                        {
+                                            "key": "resumeId",
+                                            "value": "1"
+                                        }
+                                    ]
+                                },
+                                "description": "Delete a resume"
+                            },
+                            "response": []
+                        }
+                    ]
+                },
+                {
+                    "name": "Practice Sessions",
+                    "item": [
+                        {
+                            "name": "Create Practice Session",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json",
+                                        "type": "text"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"topic\": \"Java Programming\",\n  \"difficulty\": \"MEDIUM\",\n  \"numberOfQuestions\": 5,\n  \"resumeId\": 1\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/sessions",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "sessions"]
+                                },
+                                "description": "Create a new practice session with AI-generated questions"
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "List Practice Sessions",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/sessions?page=0&size=10",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "sessions"],
+                                    "query": [
+                                        {
+                                            "key": "page",
+                                            "value": "0"
+                                        },
+                                        {
+                                            "key": "size",
+                                            "value": "10"
+                                        }
+                                    ]
+                                },
+                                "description": "Get paginated list of practice sessions"
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Session Details",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/sessions/:sessionId",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "sessions", ":sessionId"],
+                                    "variable": [
+                                        {
+                                            "key": "sessionId",
+                                            "value": "1"
+                                        }
+                                    ]
+                                },
+                                "description": "Get details of a specific practice session including all questions"
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Next Question",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/sessions/:sessionId/next-question",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "sessions", ":sessionId", "next-question"],
+                                    "variable": [
+                                        {
+                                            "key": "sessionId",
+                                            "value": "1"
+                                        }
+                                    ]
+                                },
+                                "description": "Get the next unanswered question in the session"
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Submit Answer",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json",
+                                        "type": "text"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"answer\": \"Your detailed answer here...\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/sessions/:sessionId/questions/:questionId/answer",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "sessions", ":sessionId", "questions", ":questionId", "answer"],
+                                    "variable": [
+                                        {
+                                            "key": "sessionId",
+                                            "value": "1"
+                                        },
+                                        {
+                                            "key": "questionId",
+                                            "value": "1"
+                                        }
+                                    ]
+                                },
+                                "description": "Submit an answer for AI evaluation and feedback"
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Complete Session",
+                            "request": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/sessions/:sessionId/complete",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "sessions", ":sessionId", "complete"],
+                                    "variable": [
+                                        {
+                                            "key": "sessionId",
+                                            "value": "1"
+                                        }
+                                    ]
+                                },
+                                "description": "Mark a practice session as completed"
+                            },
+                            "response": []
+                        }
+                    ]
+                },
+                {
+                    "name": "Skill Analysis",
+                    "item": [
+                        {
+                            "name": "Get Skills Analysis",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/analysis/skills",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "analysis", "skills"]
+                                },
+                                "description": "Get comprehensive skill analysis based on practice sessions"
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Generate Skills Analysis",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "X-User-Id",
+                                        "value": "{{user_id}}",
+                                        "type": "text"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url_coach}}/api/v1/coach/analysis/generate",
+                                    "host": ["{{base_url_coach}}"],
+                                    "path": ["api", "v1", "coach", "analysis", "generate"]
+                                },
+                                "description": "Trigger regeneration of skill analysis"
+                            },
+                            "response": []
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "5. Health Checks",
             "item": [
                 {
                     "name": "Auth Service Health",
                     "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
                         "method": "GET",
                         "header": [],
                         "url": {
                             "raw": "{{base_url_auth}}/actuator/health",
-                            "host": [
-                                "{{base_url_auth}}"
-                            ],
-                            "path": [
-                                "actuator",
-                                "health"
-                            ]
-                        },
-                        "description": "Check Auth Service health status"
-                    },
-                    "response": []
-                },
-                {
-                    "name": "AI Service Health",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": {
-                            "raw": "{{base_url_ai}}/actuator/health",
-                            "host": [
-                                "{{base_url_ai}}"
-                            ],
-                            "path": [
-                                "actuator",
-                                "health"
-                            ]
-                        },
-                        "description": "Check AI Service health status"
+                            "host": ["{{base_url_auth}}"],
+                            "path": ["actuator", "health"]
+                        }
                     },
                     "response": []
                 },
                 {
                     "name": "Email Service Health",
                     "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
                         "method": "GET",
                         "header": [],
                         "url": {
                             "raw": "{{base_url_email}}/actuator/health",
-                            "host": [
-                                "{{base_url_email}}"
-                            ],
-                            "path": [
-                                "actuator",
-                                "health"
-                            ]
+                            "host": ["{{base_url_email}}"],
+                            "path": ["actuator", "health"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "AI Service Health",
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
                         },
-                        "description": "Check Email Service health status"
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url_ai}}/actuator/health",
+                            "host": ["{{base_url_ai}}"],
+                            "path": ["actuator", "health"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Application Service Health",
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url_application}}/actuator/health",
+                            "host": ["{{base_url_application}}"],
+                            "path": ["actuator", "health"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Coach Service Health",
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url_coach}}/actuator/health",
+                            "host": ["{{base_url_coach}}"],
+                            "path": ["actuator", "health"]
+                        }
                     },
                     "response": []
                 }
-            ],
-            "description": "Service health check endpoints"
+            ]
         }
     ]
 }

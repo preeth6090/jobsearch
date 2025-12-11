@@ -3,9 +3,9 @@ import type { LoginRequest, LoginResponse, User } from '@/features/auth/types';
 
 // Mock user data
 const mockUser: User = {
-    id: '1',
+    id: 1, // Changed from '1' to 1 to match number type
     email: 'demo@example.com',
-    name: 'John Doe',
+    fullName: 'John Doe', // Changed from 'name' to 'fullName'
     avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=John',
     role: 'user',
     createdAt: new Date().toISOString(),
@@ -21,7 +21,8 @@ export const authHandlers = [
         if (body.email === 'demo@example.com' && body.password === 'password') {
             const response: LoginResponse = {
                 user: mockUser,
-                token: 'mock-jwt-token-' + Date.now(),
+                accessToken: 'mock-jwt-token-' + Date.now(),
+                refreshToken: 'mock-refresh-token-' + Date.now(),
             };
             return HttpResponse.json(response);
         }
@@ -38,7 +39,8 @@ export const authHandlers = [
         if (body.email === 'demo@example.com' && body.password === 'password') {
             const response: LoginResponse = {
                 user: mockUser,
-                token: 'mock-jwt-token-' + Date.now(),
+                accessToken: 'mock-jwt-token-' + Date.now(),
+                refreshToken: 'mock-refresh-token-' + Date.now(),
             };
             return HttpResponse.json(response);
         }

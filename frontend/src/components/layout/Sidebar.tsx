@@ -10,6 +10,7 @@ import {
     User,
     X,
     ChevronLeft,
+    Mail,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/lib/store';
@@ -33,6 +34,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         items: [
             { label: 'Applications', href: '/app/applications', icon: Briefcase },
             { label: 'Tasks', href: '/app/tasks', icon: ListTodo },
+            { label: 'Emails', href: '/app/emails', icon: Mail },
         ],
     },
     {
@@ -71,14 +73,13 @@ export function Sidebar() {
             <aside
                 className={cn(
                     'fixed left-0 top-0 z-50 h-screen border-r bg-card/50 backdrop-blur-sm transition-all duration-300',
-                    'lg:translate-x-0',
-                    sidebarCollapsed ? '-translate-x-full w-72' : 'translate-x-0 w-72',
-                    'lg:relative lg:z-auto'
+                    'lg:relative lg:z-auto',
+                    sidebarCollapsed ? '-translate-x-full lg:w-0' : 'translate-x-0 w-72'
                 )}
             >
                 {/* Logo & Collapse Button */}
                 <div className="flex h-16 items-center justify-between border-b px-4">
-                    <Link to="/" className="flex items-center gap-3">
+                    <Link to="/app/dashboard" className="flex items-center gap-3">
                         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
                             <Briefcase className="h-5 w-5 text-white" />
                         </div>

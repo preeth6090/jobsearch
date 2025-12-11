@@ -33,9 +33,61 @@ interface RequestConfig extends RequestInit {
 
 class ApiClient {
     private baseURL: string;
+    private refreshingToken: Promise<string> | null = null;
 
     constructor(baseURL: string) {
         this.baseURL = baseURL;
+    }
+
+    private async handleTokenRefresh(): Promise<string | null> {
+        // Prevent multiple simultaneous refresh requests
+        if (this.refreshingToken) {
+            return this.refreshingToken;
+        }
+
+        this.refreshingToken = (async () => {
+            try {
+                const refreshToken = localStorage.getItem('refresh_token');
+                if (!refreshToken) {
+                    return null;
+                }
+
+                logger.logInfo('Refreshing access token...');
+                
+                const response = await fetch(`${this.baseURL}/auth/refresh`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ refreshToken }),
+                });
+
+                if (!response.ok) {
+                    logger.logError('Token refresh failed');
+                    return null;
+                }
+
+                const data = await response.json();
+                const newToken = data.data?.accessToken || data.accessToken;
+                const newRefreshToken = data.data?.refreshToken || data.refreshToken;
+
+                if (newToken) {
+                    localStorage.setItem('auth_token', newToken);
+                    if (newRefreshToken) {
+                        localStorage.setItem('refresh_token', newRefreshToken);
+                    }
+                    logger.logInfo('Token refreshed successfully');
+                    return newToken;
+                }
+
+                return null;
+            } catch (error) {
+                logger.logError('Token refresh error:', error);
+                return null;
+            } finally {
+                this.refreshingToken = null;
+            }
+        })();
+
+        return this.refreshingToken;
     }
 
     private async request<T>(
@@ -66,10 +118,32 @@ class ApiClient {
         try {
             logger.logInfo(`API Request: ${config.method || 'GET'} ${url}`);
 
-            const response = await fetch(url, {
+            let response = await fetch(url, {
                 ...fetchConfig,
                 headers,
             });
+
+            // Handle 401 - Token expired (only if not already refreshing token)
+            if (response.status === 401 && !endpoint.includes('/auth/refresh')) {
+                logger.logInfo('Received 401, attempting token refresh...');
+                const newToken = await this.handleTokenRefresh();
+                
+                if (newToken) {
+                    // Retry with new token
+                    (headers as Record<string, string>)['Authorization'] = `Bearer ${newToken}`;
+                    response = await fetch(url, {
+                        ...fetchConfig,
+                        headers,
+                    });
+                } else {
+                    // Refresh failed, redirect to login
+                    logger.logError('Token refresh failed, redirecting to login');
+                    localStorage.removeItem('auth_token');
+                    localStorage.removeItem('refresh_token');
+                    window.location.href = '/auth/login';
+                    throw new ApiError('Authentication required', 401, {});
+                }
+            }
 
             // Handle non-OK responses
             if (!response.ok) {

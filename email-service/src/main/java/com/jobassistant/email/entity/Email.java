@@ -68,7 +68,8 @@ public class Email {
     @Column(name = "classification_confidence")
     private Double classificationConfidence;
     
-    @Column(name = "extracted_data", columnDefinition = "JSONB")
+    @Column(name = "extracted_data", columnDefinition = "jsonb")
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
     private String extractedData; // JSON string of extracted information
     
     @Column(name = "is_processed")
